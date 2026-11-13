@@ -1,0 +1,41 @@
+# 0001 — Command model: command power and bulbs, derive state from the power entity
+
+Date: 2026-11-13
+Status: Accepted
+
+## Context
+
+Circuit Light wraps a power entity (a relay on the circuit) and a set of bulbs into
+one virtual light. When the user turns the Circuit Light off, the relay opens and the
+bulbs lose power. When power later returns — because the user toggles the Circuit
+Light back on, or an automation closes the relay directly — the bulbs come back with
+whatever their hardware kept, which is frequently "on at last brightness" even though
+the user last commanded off. That flash-back-on is the top complaint pattern for
+relay-plus-bulb setups.
+
+The current code already has a command model: entities call services to command the
+power entity and the bulbs, and read state only from a push-updated snapshot. What it
+does not have is any memory of the last command, so a power restore silently
+contradicts the user's last command.
+
+## Decision
+
+1. The Circuit Light's `is_on` and `available` stay **derived** from the live power
+   entity state. We do not store or poll them.
+2. User actions are **commands**: turn on/off and adjustments are sent to the power
+   entity and bulbs via services. State is never written back into the virtual light
+   by hand.
+3. The coordinator additionally remembers the **last commanded state** (on or off)
+   per config entry. When the power entity transitions back to on after having been
+   off or unavailable (a power restore), the coordinator **re-asserts** that command
+   to the bulbs so bulbs agree with the user's last command.
+4. Re-asserting is the default behavior. A later options entry may turn it off for
+   users whose hardware already restores bulbs correctly.
+
+## Consequences
+
+- Bulbs cannot flash back on against the user's last command after a power cut.
+- One more piece of runtime state lives in the coordinator (in memory only; nothing
+  to migrate, it resets on restart).
+- Direct relay automations become safe: they no longer surprise the user with lights
+  turning themselves on.
