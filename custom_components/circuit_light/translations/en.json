@@ -34,6 +34,9 @@
       }
     }
   },
+  "abort": {
+    "reauth_successful": "Reauthentication successful."
+  },
   "reauth": {
     "step": {
       "reauth_confirm": {
@@ -45,9 +48,6 @@
         }
       }
     }
-  },
-  "abort": {
-    "reauth_successful": "Reauthentication successful."
   }
 }
 
