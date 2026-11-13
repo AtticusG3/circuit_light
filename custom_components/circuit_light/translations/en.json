@@ -10,6 +10,14 @@
           "power_entity": "Power Entity",
           "bulb_entities": "Bulb Entities"
         }
+      },
+      "reauth_confirm": {
+        "title": "Reauthenticate Circuit Light",
+        "description": "Some of the configured entities could not be found. Re-select the power entity and bulbs to continue.",
+        "data": {
+          "power_entity": "Power Entity",
+          "bulb_entities": "Bulb Entities"
+        }
       }
     },
     "error": {
@@ -17,7 +25,8 @@
       "invalid_bulb_entities": "One or more selected bulb entities could not be found."
     },
     "abort": {
-      "already_configured": "This power entity is already configured."
+      "already_configured": "This power entity is already configured.",
+      "reauth_successful": "Reauthentication successful."
     }
   },
   "options": {
@@ -33,21 +42,5 @@
         }
       }
     }
-  },
-  "abort": {
-    "reauth_successful": "Reauthentication successful."
-  },
-  "reauth": {
-    "step": {
-      "reauth_confirm": {
-        "title": "Reauthenticate Circuit Light",
-        "description": "Some of the configured entities could not be found. Re-select the power entity and bulbs to continue.",
-        "data": {
-          "power_entity": "Power Entity",
-          "bulb_entities": "Bulb Entities"
-        }
-      }
-    }
   }
 }
-

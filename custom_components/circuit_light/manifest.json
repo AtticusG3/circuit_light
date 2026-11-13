@@ -1,13 +1,13 @@
 {
   "domain": "circuit_light",
   "name": "Circuit Light",
-  "version": "0.1.0",
+  "codeowners": ["@kevynwatkins"],
   "config_flow": true,
-  "iot_class": "local_push",
-  "quality_scale": "platinum",
-  "requirements": [],
   "dependencies": [],
   "documentation": "https://git.kevynwatkins.com/kevyn/circuit_light",
+  "iot_class": "local_push",
   "issue_tracker": "https://git.kevynwatkins.com/kevyn/circuit_light/issues",
-  "codeowners": ["@kevynwatkins"]
+  "quality_scale": "platinum",
+  "requirements": [],
+  "version": "0.1.0"
 }
