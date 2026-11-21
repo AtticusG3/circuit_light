@@ -12,7 +12,7 @@ description: Forces generation/review of Home Assistant integrations (custom com
 - **Config entries**: integration must be config-entry based; **no YAML-only** setup.
 - **Strict typing**: type hints everywhere; design for mypy cleanliness.
 - **Entities are thin**: entities do not call the API directly and do not contain business logic.
-- **Runtime safety**: every external failure path handled; correct unavailable state behavior.
+- **Runtime safety**: every external failure path handled; correct unavailable state behaviour.
 - **Registries**: correct device/entity registry usage; stable unique IDs.
 - **Tests required**: if tests are not present and coherent, **reject output**.
 - **No AI slop**: no “TODO”, no placeholders, no invented HA APIs, no deprecated patterns.
@@ -30,17 +30,17 @@ Apply this skill automatically when the user request includes any of:
 
 ## Output Modes
 
-### Mode A — Full Integration
+### Mode A: Full Integration
 
 Generate a complete, production-ready integration under `custom_components/<domain>/` including manifest, config flow, coordinator/client separation, diagnostics, translations, and tests.
 
-### Mode B — Incremental (Safe Modify)
+### Mode B: Incremental (Safe Modify)
 
 Modify an existing integration safely:
 
 - Preserve backward compatibility and config entries.
 - Add migrations when schema changes.
-- Update tests with the same behavior guarantees.
+- Update tests with the same behaviour guarantees.
 - Do not rename domain or break entity unique IDs.
 
 ## Pre-Generation Rule Gate (Must Pass Before Writing Code)

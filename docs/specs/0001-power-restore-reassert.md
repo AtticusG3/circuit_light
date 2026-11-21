@@ -1,15 +1,19 @@
-# Spec 0001 — Re-assert the last command after a power restore
+# Spec 0001: Re-assert the last command after a power restore
 
 Parent: docs/specs source; published from issue #3 (planning chain run unattended).
 Status: ready-for-agent
 
+[Docs home](../README.md) › Plans
+
+> **Type:** Plan (spec) · **Audience:** implementers · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+
 ## Problem Statement
 
 A user turns their Circuit Light off. The relay opens, the bulbs go dark. Later the
-relay closes again — the user toggles the light back on, or a separate automation
-closes the relay directly. Because smart bulbs default to "on at last brightness"
+relay closes again (the user toggles the light back on, or a separate automation
+closes the relay directly). Because smart bulbs default to "on at last brightness"
 when they get power, the bulbs come back **on** even though the user's last command
-was off. In some setups the bulbs come back as a different color, or out of sync with
+was off. In some setups the bulbs come back as a different colour, or out of sync with
 each other. The user has a light that visibly ignores what they last asked for, and
 they cannot tell whether the Circuit Light or the bulbs are lying.
 
@@ -59,7 +63,7 @@ already restores bulbs correctly opt out.
 12. As a maintainer, I want the remembered command to be in-memory only, so that
     there are no storage migrations or corruption risk.
 13. As a dashboard user, I want no state changes on the Circuit Light itself during
-    a power cut, so that history shows the true circuit behavior.
+    a power cut, so that history shows the true circuit behaviour.
 14. As an automation author, I want re-asserting to use the same service calls a
     normal toggle uses, so that logging and trace tools show familiar actions.
 
@@ -85,7 +89,7 @@ already restores bulbs correctly opt out.
 
 ## Testing Decisions
 
-- Good tests exercise external behavior only: what services get called, what state
+- Good tests exercise external behaviour only: what services get called, what state
   the Circuit Light reports, what options flows do. No pokes at private methods.
 - Test the feature at the coordinator/state seam, using the existing
   pytest-homeassistant-custom-component harness: set underlying entity states,
@@ -112,7 +116,7 @@ Made in place of human answers; each is cheap to reverse.
 4. In-memory only is acceptable; surviving a Home Assistant restart exactly is not a
    stated need. If it becomes one, storage-backed persistence is a follow-up slice.
 5. The default for the new option is re-assert on, because the flash-back-on
-   behavior is the problem being solved; the opt-out is for correct hardware.
+   behaviour is the problem being solved; the opt-out is for correct hardware.
 6. "Quickly" in story 10 means "in the same event-loop turn as the power entity's
    state change", not a guaranteed sub-second bound.
 7. The runner will publish the files in this branch as issues; nothing is filed here.
@@ -132,3 +136,43 @@ Made in place of human answers; each is cheap to reverse.
   in assumption 2). The new option must go in `options` and follow the current
   pattern until a separate ticket cleans that up.
 - Tracer-bullet breakdown lives in the tickets published alongside this spec.
+
+## Re-assert process (planned)
+
+```mermaid
+flowchart TD
+  A([Power entity state change]):::start --> B{Transition to on<br/>from off or<br/>unavailable?}:::decision
+  B -- No --> Z([Push snapshot only]):::done
+  B -- Yes --> C{Re-assert option<br/>enabled?}:::decision
+  C -- No --> Z
+  C -- Yes --> D[Read the remembered<br/>command]:::process
+  D --> E{Remembered<br/>command}:::decision
+  E -- Off --> F[Send turn_off<br/>to the bulbs]:::process
+  E -- On --> G[Send turn_on plus the last<br/>brightness and colour<br/>adjustments, plain on<br/>if none]:::process
+  F --> Z
+  G --> Z
+  classDef start    fill:#37474f,stroke:#263238,color:#ffffff
+  classDef process  fill:#0d47a1,stroke:#082f6b,color:#ffffff
+  classDef decision fill:#f9a825,stroke:#c17900,color:#000000
+  classDef done     fill:#1b5e20,stroke:#0f3d13,color:#ffffff
+```
+
+*Summary: only a real off-or-unavailable to on transition re-asserts, and only when the option is on; the remembered command drives plain on/off plus the last adjustments.*
+
+## See also
+
+- [ADR 0001](../adr/0001-command-model-and-derived-state.md): the decision this spec implements.
+- [Ticket 0002](../tickets/0002-reassert-after-power-restore.md): the re-assert slice itself.
+- [Ticket 0003](../tickets/0003-reassert-options-toggle.md): the opt-out toggle.
+- [Architecture](../architecture.md): how state and commands work today.
+
+## Linked from
+
+<!-- backlinks:start -->
+- [0001: Command model: command power and bulbs, derive state from the power entity](../adr/0001-command-model-and-derived-state.md)
+- [0001: One snapshot builder in the coordinator](../tickets/0001-single-snapshot-builder.md)
+- [0002: Re-assert the last command after a power restore](../tickets/0002-reassert-after-power-restore.md)
+- [0003: Options toggle for re-assert after power restore](../tickets/0003-reassert-options-toggle.md)
+- [Architecture](../architecture.md)
+- [Circuit Light docs](../README.md)
+<!-- backlinks:end -->
