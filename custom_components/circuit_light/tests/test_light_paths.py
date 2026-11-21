@@ -2,14 +2,18 @@ from __future__ import annotations
 
 import asyncio
 
-from homeassistant.core import HomeAssistant
+import pytest
+from typing import Any
+
+from homeassistant.core import HomeAssistant, ServiceRegistry
 from homeassistant.helpers import entity_registry as er
 
 from homeassistant.components.light import EFFECT_OFF
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 
 async def test_turn_on_with_effect_off_cancels_effect_and_returns(
-    hass: HomeAssistant, setup_integration
+    hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
     entity_reg = er.async_get(hass)
     parent = next(
@@ -40,7 +44,9 @@ async def test_turn_on_with_effect_off_cancels_effect_and_returns(
     assert state.attributes.get("effect") == EFFECT_OFF
 
 
-async def test_bare_turn_on_calls_power_and_bulbs(hass: HomeAssistant, setup_integration, monkeypatch) -> None:
+async def test_bare_turn_on_calls_power_and_bulbs(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
+) -> None:
     entity_reg = er.async_get(hass)
     parent = next(
         e
@@ -51,7 +57,13 @@ async def test_bare_turn_on_calls_power_and_bulbs(hass: HomeAssistant, setup_int
     calls: list[tuple[str, str, dict]] = []
     orig_async_call = type(hass.services).async_call
 
-    async def _spy(self, domain: str, service: str, service_data: dict | None = None, **kwargs):
+    async def _spy(
+        self: ServiceRegistry,
+        domain: str,
+        service: str,
+        service_data: dict | None = None,
+        **kwargs: Any,
+    ) -> Any:
         calls.append((domain, service, dict(service_data or {})))
         return await orig_async_call(self, domain, service, service_data, **kwargs)
 

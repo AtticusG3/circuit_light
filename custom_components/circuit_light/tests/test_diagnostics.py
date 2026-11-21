@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.circuit_light.const import (
     CONF_BULB_ENTITIES,
@@ -12,7 +13,7 @@ from custom_components.circuit_light.diagnostics import async_get_config_entry_d
 
 
 async def test_diagnostics_reports_entity_registry_and_coordinator(
-    hass: HomeAssistant, setup_integration
+    hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
     entry = setup_integration
 

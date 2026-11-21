@@ -2,15 +2,21 @@ from __future__ import annotations
 
 import asyncio
 
-from homeassistant.core import HomeAssistant
+import pytest
+from typing import Any
+
+from homeassistant.core import HomeAssistant, ServiceRegistry
 from homeassistant.components.light import EFFECT_OFF
 
 from homeassistant.helpers import entity_registry as er
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.circuit_light.effects import EFFECT_LIST
 
 
-async def test_light_entity_uses_coordinator_data(hass: HomeAssistant, setup_integration) -> None:
+async def test_light_entity_uses_coordinator_data(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
     state = hass.states.get("light.circuit_light")
     # Entity id is created by HA; for custom components, default entity_id is derived from name/title.
     # To avoid brittle assumptions about entity_id generation, locate it by unique_id.
@@ -40,7 +46,9 @@ async def _get_parent_light_entity_id(hass: HomeAssistant, config_entry_id: str)
     return reg_entry.entity_id
 
 
-async def test_effect_list_exact_and_no_effect_off(hass: HomeAssistant, setup_integration) -> None:
+async def test_effect_list_exact_and_no_effect_off(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
     entity_id = await _get_parent_light_entity_id(hass, setup_integration.entry_id)
     state = hass.states.get(entity_id)
     assert state is not None
@@ -49,7 +57,9 @@ async def test_effect_list_exact_and_no_effect_off(hass: HomeAssistant, setup_in
     assert EFFECT_OFF not in state.attributes["effect_list"]
 
 
-async def test_effect_reports_effect_off_when_inactive(hass: HomeAssistant, setup_integration) -> None:
+async def test_effect_reports_effect_off_when_inactive(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
     entity_id = await _get_parent_light_entity_id(hass, setup_integration.entry_id)
     state = hass.states.get(entity_id)
     assert state is not None
@@ -58,7 +68,7 @@ async def test_effect_reports_effect_off_when_inactive(hass: HomeAssistant, setu
 
 
 async def test_starting_effect_sets_effect_state_and_restricts_color_mode(
-    hass: HomeAssistant, setup_integration
+    hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
     entity_id = await _get_parent_light_entity_id(hass, setup_integration.entry_id)
 
@@ -77,7 +87,7 @@ async def test_starting_effect_sets_effect_state_and_restricts_color_mode(
 
 
 async def test_switching_effects_cancels_previous_task_cleanly(
-    hass: HomeAssistant, setup_integration, monkeypatch
+    hass: HomeAssistant, setup_integration: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     entity_id = await _get_parent_light_entity_id(hass, setup_integration.entry_id)
 
@@ -106,7 +116,7 @@ async def test_switching_effects_cancels_previous_task_cleanly(
 
 
 async def test_static_turn_on_cancels_effect_before_applying_static_state(
-    hass: HomeAssistant, setup_integration, monkeypatch
+    hass: HomeAssistant, setup_integration: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     entity_id = await _get_parent_light_entity_id(hass, setup_integration.entry_id)
 
@@ -132,7 +142,9 @@ async def test_static_turn_on_cancels_effect_before_applying_static_state(
     assert state.attributes.get("effect") == EFFECT_OFF
 
 
-async def test_turn_off_cancels_effect(hass: HomeAssistant, setup_integration) -> None:
+async def test_turn_off_cancels_effect(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
     entity_id = await _get_parent_light_entity_id(hass, setup_integration.entry_id)
 
     await hass.services.async_call(
@@ -155,14 +167,20 @@ async def test_turn_off_cancels_effect(hass: HomeAssistant, setup_integration) -
 
 
 async def test_effects_use_kelvin_color_temp_fields(
-    hass: HomeAssistant, setup_integration, monkeypatch
+    hass: HomeAssistant, setup_integration: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     entity_id = await _get_parent_light_entity_id(hass, setup_integration.entry_id)
 
     calls: list[tuple[str, str, dict]] = []
     orig_async_call = type(hass.services).async_call
 
-    async def _spy(self, domain: str, service: str, service_data: dict | None = None, **kwargs):
+    async def _spy(
+        self: ServiceRegistry,
+        domain: str,
+        service: str,
+        service_data: dict | None = None,
+        **kwargs: Any,
+    ) -> Any:
         if domain == "light" and service == "turn_on":
             calls.append((domain, service, dict(service_data or {})))
         return await orig_async_call(self, domain, service, service_data, **kwargs)

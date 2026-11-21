@@ -10,6 +10,10 @@ permissions:
 
 jobs:
   validate-hacs:
+    # Advisory only: hacs/action authenticates against api.github.com with the
+    # workflow token, which is not a GitHub token on this Gitea forge, so it
+    # can never be authoritative here without a GitHub token secret.
+    continue-on-error: true
     runs-on: "ubuntu-latest"
     steps:
       - name: HACS validation

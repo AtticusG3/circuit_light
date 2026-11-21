@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
-import voluptuous as vol
+import probatio as vol
 
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
@@ -16,11 +17,10 @@ class CircuitLightConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Circuit Light."""
 
     VERSION = 1
-    _reauth_entry: config_entries.ConfigEntry
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.FlowResult:
+    ) -> config_entries.ConfigFlowResult:
         """Handle the initial step."""
         errors: dict[str, str] = {}
         if user_input is not None:
@@ -74,19 +74,19 @@ class CircuitLightConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         """Create the options flow."""
         return OptionsFlowHandler()
 
-    async def async_step_reauth(self, _entry_data: dict[str, Any]) -> config_entries.FlowResult:
-        self._reauth_entry = self.hass.config_entries.async_get_entry(self.context["entry_id"])
+    async def async_step_reauth(self, _entry_data: Mapping[str, Any]) -> config_entries.ConfigFlowResult:
         return await self.async_step_reauth_confirm()
 
     async def async_step_reauth_confirm(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.FlowResult:
+    ) -> config_entries.ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
+            reauth_entry = self._get_reauth_entry()
             try:
                 validated = await async_validate_config(
                     self.hass,
-                    name=self._reauth_entry.title,
+                    name=reauth_entry.title,
                     power_entity_id=user_input[CONF_POWER_ENTITY],
                     bulb_entity_ids=list(user_input[CONF_BULB_ENTITIES]),
                 )
@@ -94,14 +94,14 @@ class CircuitLightConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = str(exc)
             else:
                 self.hass.config_entries.async_update_entry(
-                    self._reauth_entry,
+                    reauth_entry,
                     data={
-                        **self._reauth_entry.data,
+                        **reauth_entry.data,
                         CONF_POWER_ENTITY: validated.power_entity_id,
                         CONF_BULB_ENTITIES: list(validated.bulb_entity_ids),
                     },
                 )
-                await self.hass.config_entries.async_reload(self._reauth_entry.entry_id)
+                await self.hass.config_entries.async_reload(reauth_entry.entry_id)
                 return self.async_abort(reason="reauth_successful")
 
         data_schema = vol.Schema(
@@ -122,7 +122,7 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
 
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.FlowResult:
+    ) -> config_entries.ConfigFlowResult:
         """Manage the options."""
         errors: dict[str, str] = {}
         if user_input is not None:

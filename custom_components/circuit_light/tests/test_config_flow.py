@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import pytest
 from homeassistant.core import HomeAssistant
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.circuit_light.const import (
     CONF_BULB_ENTITIES,
@@ -45,6 +46,7 @@ async def test_config_flow_invalid_power_entity(hass: HomeAssistant) -> None:
         },
     )
     assert result2["type"] == "form"
+    assert result2["errors"] is not None
     assert result2["errors"]["base"] == "invalid_power_entity"
 
 
@@ -61,10 +63,13 @@ async def test_config_flow_invalid_bulb_entity(hass: HomeAssistant) -> None:
         },
     )
     assert result2["type"] == "form"
+    assert result2["errors"] is not None
     assert result2["errors"]["base"] == "invalid_bulb_entities"
 
 
-async def test_options_flow_updates_entry(hass: HomeAssistant, setup_integration) -> None:
+async def test_options_flow_updates_entry(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
     entry = setup_integration
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -89,7 +94,9 @@ async def test_options_flow_updates_entry(hass: HomeAssistant, setup_integration
     assert updated.options[CONF_HIDE_CHILD_ENTITIES] is False
 
 
-async def test_reauth_flow_success(hass: HomeAssistant, setup_integration) -> None:
+async def test_reauth_flow_success(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
     entry = setup_integration
 
     # Start reauth flow for the existing entry.
@@ -121,7 +128,7 @@ async def test_reauth_flow_success(hass: HomeAssistant, setup_integration) -> No
 )
 async def test_reauth_flow_invalid_entities(
     hass: HomeAssistant,
-    setup_integration,
+    setup_integration: MockConfigEntry,
     power_entity: str,
     bulb_entities: list[str],
     expected_error: str,
@@ -143,4 +150,5 @@ async def test_reauth_flow_invalid_entities(
         },
     )
     assert result2["type"] == "form"
+    assert result2["errors"] is not None
     assert result2["errors"]["base"] == expected_error

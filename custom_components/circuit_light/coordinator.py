@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Any
+from collections.abc import Mapping
+from typing import Any, cast
 
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
@@ -52,7 +53,7 @@ class CircuitLightCoordinator(DataUpdateCoordinator[CircuitLightSnapshot]):
         hass: HomeAssistant,
         *,
         entry: ConfigEntry,
-        entry_data: dict[str, Any],
+        entry_data: Mapping[str, Any],
     ) -> None:
         super().__init__(hass, logger=_LOGGER, name=f"{DOMAIN}-{entry.entry_id}", config_entry=entry)
         self._power_entity_id: str = entry_data[CONF_POWER_ENTITY]
@@ -268,33 +269,36 @@ def snapshot_hs_color(data: CircuitLightSnapshot | None) -> tuple[float, float] 
     return None if not h else (sum(h) / len(h), sum(s) / len(s))
 
 
-def snapshot_supported_color_modes(data: CircuitLightSnapshot | None) -> set[ColorMode | str]:
+def snapshot_supported_color_modes(data: CircuitLightSnapshot | None) -> set[ColorMode]:
     if data is None:
         return {ColorMode.ONOFF}
-    out: set[ColorMode | str] = set()
+    out: set[ColorMode] = set()
     for bulb in data.bulbs:
         if bulb.state in (None, STATE_UNAVAILABLE):
             continue
         scm = bulb.attributes.get("supported_color_modes")
         if isinstance(scm, (list, set, tuple)):
-            out.update(scm)
+            candidates: list[object] = list(scm)
         else:
             cm = bulb.attributes.get("color_mode")
-            if cm is not None:
-                out.add(cm)
+            candidates = [] if cm is None else [cm]
+        for candidate in candidates:
+            # Entity attributes carry colour modes as plain strings; they are
+            # runtime data, so cast rather than validate to keep behaviour.
+            out.add(cast(ColorMode, candidate))
     return out or {ColorMode.ONOFF}
 
 
-def snapshot_color_mode(data: CircuitLightSnapshot | None) -> ColorMode | str:
+def snapshot_color_mode(data: CircuitLightSnapshot | None) -> ColorMode:
     if data is None:
         return ColorMode.ONOFF
-    modes: list[ColorMode | str] = []
+    modes: list[ColorMode] = []
     for bulb in data.bulbs:
         if bulb.state in (None, STATE_UNAVAILABLE):
             continue
         cm = bulb.attributes.get("color_mode")
         if cm is not None:
-            modes.append(cm)
+            modes.append(cast(ColorMode, cm))
     if not modes:
         return ColorMode.ONOFF
     return max(set(modes), key=modes.count)
