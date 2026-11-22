@@ -51,7 +51,7 @@ flowchart TD
 
 ## Derived state
 
-`is_on`, `available` and every attribute (brightness, colour, effect support) come from `CircuitLightSnapshot`, which the coordinator rebuilds whenever the power entity or a bulb changes state. Nothing is polled: the coordinator subscribes with `async_track_state_change_event` and pushes updates. Availability is the power entity's state being known and not `unavailable`; a missing or unavailable power entity makes the Circuit Light unavailable too.
+`is_on`, `available` and every attribute (brightness, colour, effect support) come from `CircuitLightSnapshot`, which the coordinator rebuilds whenever the power entity or a bulb changes state. Nothing is polled: the coordinator subscribes with `async_track_state_change_event` and pushes updates. Availability is the power entity existing and not being `unavailable`; a missing or unavailable power entity makes the Circuit Light unavailable too.
 
 ## Effects
 
@@ -63,7 +63,7 @@ An effect is a background task in `effects.py` that loops service calls to the b
 
 ## Setup and options flow
 
-`config_flow.py` validates the entities through `api.py`, uses the power entity ID as the unique ID (so one Circuit Light per power entity), and supports reauth. The options flow revalidates and edits the same fields plus `hide_child_entities`, then reloads the entry.
+`config_flow.py` validates the entities through `api.py`, uses the power entity ID as the unique ID, and supports reauth. The setup flow rejects a power entity already used by another entry (it ends with `already_configured`). The options flow revalidates that the entities exist and edits the same fields plus `hide_child_entities`, then reloads the entry; it does not check whether another entry already uses the new power entity, and the unique ID stays the power entity picked at setup.
 
 ## See also
 

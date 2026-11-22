@@ -11,7 +11,7 @@ Every key of a Circuit Light config entry. There is no YAML configuration: the i
 | Key | Type | Required | Default | Example | Notes |
 |---|---|---|---|---|---|
 | `name` | string | Yes | none | `Lounge circuit` | Display name of the virtual light entity. |
-| `power_entity` | entity ID, domain `switch` or `light` | Yes | none | `switch.lounge_relay` | Gates circuit power. Also the entry's unique ID, so one Circuit Light per power entity. |
+| `power_entity` | entity ID, domain `switch` or `light` | Yes | none | `switch.lounge_relay` | Gates circuit power. Also the entry's unique ID, set at setup. The setup flow rejects a power entity already in use; the options flow does not check this. |
 | `bulb_entities` | entity ID list, domain `light`, multiple | Yes | none | `light.bulb_1`, `light.bulb_2` | Controlled together. Order matters for sequential effects (Rainbow Chase, Colour Wipe). |
 
 Validation lives in `api.py`: the flow errors with `invalid_power_entity` or `invalid_bulb_entities` when a selected entity is missing.

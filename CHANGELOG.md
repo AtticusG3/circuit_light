@@ -14,10 +14,10 @@ Dates are YYYY-MM-DD (AEST).
 
 ## [0.1.0] - 2026-09-21
 
-<!-- shortcut: the 0.1.0 date is approximate (repo has no tags; back-filled from the manifest version at the 21 Sep 2026 docs baseline), replace when a real tag lands. -->
+<!-- shortcut: the 0.1.0 date is approximate (repo has no tags; back-filled from the manifest version at the 21 Sep 2026 docs baseline; the v0.1.0 links at the foot of this file 404 until that tag exists), replace when a real tag lands. -->
 ### Added
 
 - First release: a config-flow based virtual `light` entity that drives a power entity and a group of bulbs together, mirrors state from the power entity with local push updates, hides child entities, and runs 8 built-in bulb effects.
 
-[Unreleased]: https://git.kevynwatkins.com/kevyn/circuit_light/compare/v0.1.0...main
+[Unreleased]: https://git.kevynwatkins.com/kevyn/circuit_light/compare/v0.1.0...master
 [0.1.0]: https://git.kevynwatkins.com/kevyn/circuit_light/releases/tag/v0.1.0

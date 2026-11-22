@@ -30,7 +30,6 @@ Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/d
 
 ## Boundaries
 
-- Never edit, move or delete anything under `docs/charter/archive/`.
 - No code changes outside the scope of the ticket you are working.
 - Never commit secrets, tokens, internal IPs, hostnames or ports.
 

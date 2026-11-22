@@ -4,24 +4,27 @@
 
 > **Type:** Tutorial · **Audience:** new users · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
 
-This walks you from nothing to a working Circuit Light in one sitting. You need a Home Assistant instance (2024.8 or newer) with at least one relay or smart switch and one or more bulb lights on that circuit.
+This walks you from nothing to a working Circuit Light in one sitting. You need a Home Assistant instance with at least one relay or smart switch and one or more bulb lights on that circuit.
 
 ```mermaid
 flowchart TD
   A([Install the integration]):::start --> B[Restart Home Assistant]:::process
   B --> C[Add the Circuit Light<br/>integration]:::process
   C --> D[Name, power entity,<br/>bulb entities]:::process
-  D --> E{Flow accepts<br/>the picks?}:::decision
-  E -- No --> F[Fix missing or<br/>reused entities]:::process
+  D --> E{All picked<br/>entities exist?}:::decision
+  E -- No --> F[Form shows an error,<br/>fix the pick]:::process
   F --> D
-  E -- Yes --> G([Toggle the light,<br/>watch relay and bulbs]):::done
+  E -- Yes --> H{Power entity used by<br/>another Circuit Light?}:::decision
+  H -- Yes --> X([Flow ends:<br/>already configured]):::stop
+  H -- No --> G([Toggle the light,<br/>watch relay and bulbs]):::done
   classDef start    fill:#37474f,stroke:#263238,color:#ffffff
   classDef process  fill:#0d47a1,stroke:#082f6b,color:#ffffff
   classDef decision fill:#f9a825,stroke:#c17900,color:#000000
   classDef done     fill:#1b5e20,stroke:#0f3d13,color:#ffffff
+  classDef stop     fill:#b71c1c,stroke:#7f0000,color:#ffffff
 ```
 
-*Summary: install, restart, add the integration, pick the entities; the flow rejects missing or already-used power entities.*
+*Summary: install, restart, add the integration, pick the entities; a missing entity sends you back to the form, and a power entity already used by another Circuit Light ends the setup flow.*
 
 ## 1. Install
 
@@ -38,7 +41,7 @@ flowchart TD
 5. Pick one or more **Bulb entities**: the `light` entities on that circuit. Order matters for sequential effects such as Rainbow Chase and Colour Wipe.
 6. Submit. Home Assistant creates the Circuit Light entity.
 
-If the power entity is already used by another Circuit Light, the flow refuses: one Circuit Light per power entity.
+If the power entity is already used by another Circuit Light, the setup flow ends with "already configured" and you start again with a different power entity. The options flow does not check this, so don't repoint an existing Circuit Light at a power entity another one already uses.
 
 ## 3. Check it works
 

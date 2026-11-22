@@ -92,7 +92,7 @@ After adding the integration, the options flow (from the device/integration page
 
 - The Circuit Light entity is a **virtual wrapper** around existing entities; it does not talk to hardware directly.
 - Availability and on/off state are derived from the selected **power entity** state.
-- One Circuit Light per power entity: each power entity can back only one Circuit Light (the flow rejects a second).
+- One Circuit Light per power entity is checked at setup only: the setup flow rejects a power entity another Circuit Light already uses. The options flow does not check this, so don't repoint a Circuit Light at a power entity another one already uses.
 - Effects run until changed/turned off, and will stop automatically when you turn the Circuit Light entity off.
 - Turning the Circuit Light off does not send a turn-off to the bulbs; the relay opens and the bulbs lose power.
 
