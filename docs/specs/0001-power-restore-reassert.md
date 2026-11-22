@@ -137,28 +137,6 @@ Made in place of human answers; each is cheap to reverse.
   pattern until a separate ticket cleans that up.
 - Tracer-bullet breakdown lives in the tickets published alongside this spec.
 
-## Re-assert process (planned)
-
-```mermaid
-flowchart TD
-  A([Power entity state change]):::start --> B{Transition to on<br/>from off or<br/>unavailable?}:::decision
-  B -- No --> Z([Push snapshot only]):::done
-  B -- Yes --> C{Re-assert option<br/>enabled?}:::decision
-  C -- No --> Z
-  C -- Yes --> D[Read the remembered<br/>command]:::process
-  D --> E{Remembered<br/>command}:::decision
-  E -- Off --> F[Send turn_off<br/>to the bulbs]:::process
-  E -- On --> G[Send turn_on plus the last<br/>brightness and colour<br/>adjustments, plain on<br/>if none]:::process
-  F --> Z
-  G --> Z
-  classDef start    fill:#37474f,stroke:#263238,color:#ffffff
-  classDef process  fill:#0d47a1,stroke:#082f6b,color:#ffffff
-  classDef decision fill:#f9a825,stroke:#c17900,color:#000000
-  classDef done     fill:#1b5e20,stroke:#0f3d13,color:#ffffff
-```
-
-*Summary: only a real off-or-unavailable to on transition re-asserts, and only when the option is on; the remembered command drives plain on/off plus the last adjustments.*
-
 ## See also
 
 - [ADR 0001](../adr/0001-command-model-and-derived-state.md): the decision this spec implements.
