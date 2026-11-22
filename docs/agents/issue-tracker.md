@@ -1,6 +1,10 @@
 # Issue tracker: Gitea
 
-Issues for this repo live in Gitea Issues at http://192.168.1.36:3006/kevyn/circuit_light/issues.
+[Docs home](../README.md) › Agents
+
+> **Type:** Reference · **Audience:** agents · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+
+Issues for this repo live in Gitea Issues at http://<gitea-host>/kevyn/circuit_light/issues (the instance host is configured in your `tea` login on the dev hosts).
 
 ## CLI
 
@@ -11,15 +15,15 @@ Issues for this repo live in Gitea Issues at http://192.168.1.36:3006/kevyn/circ
 - Comment: `tea issues comment <n> --repo kevyn/circuit_light --text "..."`
 - Close: `tea issues close <n> --repo kevyn/circuit_light`
 
-Without `tea`, use the REST API with `Authorization: token $GITEA_TOKEN`:
+Without `tea`, use the REST API against the same instance with `Authorization: token $GITEA_TOKEN`:
 
-- `GET  http://192.168.1.36:3006/api/v1/repos/kevyn/circuit_light/issues?state=open&limit=50`
-- `POST http://192.168.1.36:3006/api/v1/repos/kevyn/circuit_light/issues` — `{"title", "body", "labels": [<label ids>]}`
-- `POST http://192.168.1.36:3006/api/v1/repos/kevyn/circuit_light/issues/<n>/comments` — `{"body"}`
-- `PATCH http://192.168.1.36:3006/api/v1/repos/kevyn/circuit_light/issues/<n>` — `{"state": "closed"}`
+- `GET  /api/v1/repos/kevyn/circuit_light/issues?state=open&limit=50`
+- `POST /api/v1/repos/kevyn/circuit_light/issues` with body `{"title", "body", "labels": [<label ids>]}`
+- `POST /api/v1/repos/kevyn/circuit_light/issues/<n>/comments` with body `{"body"}`
+- `PATCH /api/v1/repos/kevyn/circuit_light/issues/<n>` with body `{"state": "closed"}`
 
 Labels are addressed by **numeric id**, not name: list them with
-`GET http://192.168.1.36:3006/api/v1/repos/kevyn/circuit_light/labels` first.
+`GET /api/v1/repos/kevyn/circuit_light/labels` first.
 
 ## Conventions
 
@@ -29,3 +33,16 @@ Labels are addressed by **numeric id**, not name: list them with
   acceptance criteria the implementer can check off.
 - Triage state uses the labels in `docs/agents/triage-labels.md`.
 - PRs are not a request surface: do not file issues from review comments.
+
+## See also
+
+- [Triage labels](triage-labels.md): the label strings these commands reference.
+- [Docs index](../README.md): where specs and tickets land once filed.
+
+## Linked from
+
+<!-- backlinks:start -->
+- [Circuit Light docs](../README.md)
+- [Domain Docs](domain.md)
+- [Triage Labels](triage-labels.md)
+<!-- backlinks:end -->

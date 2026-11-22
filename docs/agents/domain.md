@@ -1,5 +1,9 @@
 # Domain Docs
 
+[Docs home](../README.md) › Agents
+
+> **Type:** Reference · **Audience:** agents · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+
 How the engineering skills should consume this repo's domain documentation.
 
 ## Before exploring, read these
@@ -27,11 +31,23 @@ Single-context repo (most repos):
 
 ## Use the glossary's vocabulary
 
-When output names a domain concept — in an issue title, a refactor proposal, a test
-name — use the term as defined in `GLOSSARY.md`. Do not drift to synonyms the glossary
+When output names a domain concept (in an issue title, a refactor proposal, a test
+name), use the term as defined in `GLOSSARY.md`. Do not drift to synonyms the glossary
 avoids.
 
 ## Flag ADR conflicts
 
 If output contradicts an existing ADR, surface it explicitly rather than silently
 overriding it.
+
+## See also
+
+- [Glossary](../../GLOSSARY.md): the vocabulary this rule points at.
+- [ADR 0001](../adr/0001-command-model-and-derived-state.md): the accepted decision on the command model.
+- [Issue tracker](issue-tracker.md): where flagged conflicts get filed.
+
+## Linked from
+
+<!-- backlinks:start -->
+- [Circuit Light docs](../README.md)
+<!-- backlinks:end -->

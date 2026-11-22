@@ -1,4 +1,4 @@
-# Reference Implementation Example (Mode A — Full Integration)
+# Reference Implementation Example (Mode A: Full Integration)
 
 This reference shows a platinum-grade custom integration pattern for a REST API that provides fuel prices.
 

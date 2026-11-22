@@ -1,5 +1,9 @@
 # Triage Labels
 
+[Docs home](../README.md) › Agents
+
+> **Type:** Reference · **Audience:** agents · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+
 The engineering skills speak in terms of five canonical triage roles. This file maps
 those roles to the label strings used in this repo's issue tracker.
 
@@ -13,3 +17,14 @@ those roles to the label strings used in this repo's issue tracker.
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the
 corresponding label string from this table.
+
+## See also
+
+- [Issue tracker](issue-tracker.md): the commands that apply these labels.
+
+## Linked from
+
+<!-- backlinks:start -->
+- [Circuit Light docs](../README.md)
+- [Issue tracker: Gitea](issue-tracker.md)
+<!-- backlinks:end -->
