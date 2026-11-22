@@ -12,6 +12,8 @@ from homeassistant.components.light import (
     ATTR_TRANSITION,
     ATTR_XY_COLOR,
     ColorMode,
+    DEFAULT_MAX_KELVIN,
+    DEFAULT_MIN_KELVIN,
     EFFECT_OFF,
     LightEntity,
     LightEntityFeature,
@@ -131,12 +133,14 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
         return snapshot_color_temp_kelvin(self.coordinator.data)
 
     @property
-    def min_color_temp_kelvin(self) -> int | None:
-        return snapshot_min_color_temp_kelvin(self.coordinator.data)
+    def min_color_temp_kelvin(self) -> int:
+        value = snapshot_min_color_temp_kelvin(self.coordinator.data)
+        return DEFAULT_MIN_KELVIN if value is None else value
 
     @property
-    def max_color_temp_kelvin(self) -> int | None:
-        return snapshot_max_color_temp_kelvin(self.coordinator.data)
+    def max_color_temp_kelvin(self) -> int:
+        value = snapshot_max_color_temp_kelvin(self.coordinator.data)
+        return DEFAULT_MAX_KELVIN if value is None else value
 
     @property
     def hs_color(self) -> tuple[float, float] | None:
@@ -152,7 +156,7 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
         return snapshot_rgb_color(self.coordinator.data)
 
     @property
-    def color_mode(self) -> ColorMode | str:
+    def color_mode(self) -> ColorMode:
         """Return the color mode of the light."""
         if self._attr_effect is not None:
             # While rendering an effect, Home Assistant expects a restrictive color_mode.
@@ -161,7 +165,7 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
         return snapshot_color_mode(self.coordinator.data)
 
     @property
-    def supported_color_modes(self) -> set[ColorMode | str]:
+    def supported_color_modes(self) -> set[ColorMode]:
         """Flag supported color modes."""
         return snapshot_supported_color_modes(self.coordinator.data)
 

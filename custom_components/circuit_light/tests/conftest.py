@@ -30,7 +30,7 @@ def config_entry() -> MockConfigEntry:
 
 
 @pytest.fixture(autouse=True)
-def _enable_custom_integrations(enable_custom_integrations) -> None:
+def _enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Enable loading custom integrations from this repo."""
     return None
 

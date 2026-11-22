@@ -80,9 +80,15 @@ async def test_setup_entry_hides_child_entities_by_default(hass: HomeAssistant) 
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    assert entity_reg.async_get("switch.relay").hidden_by == er.RegistryEntryHider.INTEGRATION
-    assert entity_reg.async_get("light.bulb_1").hidden_by == er.RegistryEntryHider.INTEGRATION
-    assert entity_reg.async_get("light.bulb_2").hidden_by == er.RegistryEntryHider.INTEGRATION
+    reg_switch_relay = entity_reg.async_get("switch.relay")
+    assert reg_switch_relay is not None
+    assert reg_switch_relay.hidden_by == er.RegistryEntryHider.INTEGRATION
+    reg_light_bulb_1 = entity_reg.async_get("light.bulb_1")
+    assert reg_light_bulb_1 is not None
+    assert reg_light_bulb_1.hidden_by == er.RegistryEntryHider.INTEGRATION
+    reg_light_bulb_2 = entity_reg.async_get("light.bulb_2")
+    assert reg_light_bulb_2 is not None
+    assert reg_light_bulb_2.hidden_by == er.RegistryEntryHider.INTEGRATION
 
     assert entry.entry_id in hass.data[DATA_KEY]
 
@@ -144,15 +150,23 @@ async def test_unload_entry_unhides_only_entities_hidden_by_integration(
     # Setup hides power (integration) but should keep bulb as USER hidden.
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert entity_reg.async_get("switch.relay").hidden_by == er.RegistryEntryHider.INTEGRATION
+    reg_switch_relay = entity_reg.async_get("switch.relay")
+    assert reg_switch_relay is not None
+    assert reg_switch_relay.hidden_by == er.RegistryEntryHider.INTEGRATION
     # Integration always asserts its own hidden state when enabled.
-    assert entity_reg.async_get("light.bulb_1").hidden_by == er.RegistryEntryHider.INTEGRATION
+    reg_light_bulb_1 = entity_reg.async_get("light.bulb_1")
+    assert reg_light_bulb_1 is not None
+    assert reg_light_bulb_1.hidden_by == er.RegistryEntryHider.INTEGRATION
 
     # Unload should unhide power (integration hidden) but not touch USER-hidden bulb.
     unload_ok = await hass.config_entries.async_unload(entry.entry_id)
     assert unload_ok is True
     await hass.async_block_till_done()
-    assert entity_reg.async_get("switch.relay").hidden_by is None
-    assert entity_reg.async_get("light.bulb_1").hidden_by is None
+    reg_switch_relay = entity_reg.async_get("switch.relay")
+    assert reg_switch_relay is not None
+    assert reg_switch_relay.hidden_by is None
+    reg_light_bulb_1 = entity_reg.async_get("light.bulb_1")
+    assert reg_light_bulb_1 is not None
+    assert reg_light_bulb_1.hidden_by is None
     assert entry.entry_id not in hass.data.get(DATA_KEY, {})
 
