@@ -60,7 +60,12 @@ async def record_effect(
     monkeypatch.setattr(
         effects_mod,
         "asyncio",
-        SimpleNamespace(sleep=fake_sleep, CancelledError=asyncio.CancelledError),
+        SimpleNamespace(
+            sleep=fake_sleep,
+            CancelledError=asyncio.CancelledError,
+            gather=asyncio.gather,
+            wait_for=asyncio.wait_for,
+        ),
     )
     monkeypatch.setattr(effects_mod, "random", random.Random(1234))
     monkeypatch.setattr(type(hass.services), "async_call", fake_call)

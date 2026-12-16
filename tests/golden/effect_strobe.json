@@ -5,20 +5,10 @@
   "turn_on",
   {
    "brightness": 255,
-   "entity_id": "light.b1",
-   "hs_color": [
-    0,
-    0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "brightness": 255,
-   "entity_id": "light.b3",
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
    "hs_color": [
     0,
     0
@@ -34,15 +24,10 @@
   "light",
   "turn_off",
   {
-   "entity_id": "light.b1"
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_off",
-  {
-   "entity_id": "light.b3"
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
   }
  ],
  [
@@ -55,20 +40,10 @@
   "turn_on",
   {
    "brightness": 255,
-   "entity_id": "light.b1",
-   "hs_color": [
-    0,
-    0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "brightness": 255,
-   "entity_id": "light.b3",
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
    "hs_color": [
     0,
     0
@@ -84,15 +59,10 @@
   "light",
   "turn_off",
   {
-   "entity_id": "light.b1"
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_off",
-  {
-   "entity_id": "light.b3"
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
   }
  ],
  [
@@ -105,20 +75,10 @@
   "turn_on",
   {
    "brightness": 255,
-   "entity_id": "light.b1",
-   "hs_color": [
-    0,
-    0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "brightness": 255,
-   "entity_id": "light.b3",
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
    "hs_color": [
     0,
     0
@@ -134,15 +94,10 @@
   "light",
   "turn_off",
   {
-   "entity_id": "light.b1"
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_off",
-  {
-   "entity_id": "light.b3"
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
   }
  ],
  [
@@ -155,20 +110,10 @@
   "turn_on",
   {
    "brightness": 255,
-   "entity_id": "light.b1",
-   "hs_color": [
-    0,
-    0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "brightness": 255,
-   "entity_id": "light.b3",
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
    "hs_color": [
     0,
     0
@@ -184,15 +129,10 @@
   "light",
   "turn_off",
   {
-   "entity_id": "light.b1"
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_off",
-  {
-   "entity_id": "light.b3"
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
   }
  ],
  [
@@ -205,20 +145,10 @@
   "turn_on",
   {
    "brightness": 255,
-   "entity_id": "light.b1",
-   "hs_color": [
-    0,
-    0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "brightness": 255,
-   "entity_id": "light.b3",
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
    "hs_color": [
     0,
     0
@@ -234,15 +164,10 @@
   "light",
   "turn_off",
   {
-   "entity_id": "light.b1"
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_off",
-  {
-   "entity_id": "light.b3"
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
   }
  ],
  [
@@ -255,20 +180,10 @@
   "turn_on",
   {
    "brightness": 255,
-   "entity_id": "light.b1",
-   "hs_color": [
-    0,
-    0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "brightness": 255,
-   "entity_id": "light.b3",
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
    "hs_color": [
     0,
     0
@@ -284,15 +199,10 @@
   "light",
   "turn_off",
   {
-   "entity_id": "light.b1"
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_off",
-  {
-   "entity_id": "light.b3"
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
   }
  ],
  [

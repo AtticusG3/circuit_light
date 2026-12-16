@@ -8,6 +8,7 @@ loops every effect, so the service calls, pacing and cancellation live in one pl
 from __future__ import annotations
 
 import asyncio
+import logging
 import random
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -17,7 +18,12 @@ from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.util.color import color_temperature_mired_to_kelvin
 
+_LOGGER = logging.getLogger(__name__)
+
 Call = tuple[str, str, dict[str, Any]]
+
+# Longest one frame's calls may take before the runner moves on.
+CALL_TIMEOUT = 5.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,6 +173,46 @@ def _available_bulbs(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> l
     ]
 
 
+def group_calls(calls: list[Call]) -> list[tuple[str, list[str], dict[str, Any]]]:
+    """Merge calls that send the same service and data into one call per group.
+
+    Bulbs that should show the same thing then get it in one command and change
+    together. Order of first appearance is kept, so a frame's turn_offs still go
+    before its turn_on.
+    """
+    groups: dict[tuple[str, str], tuple[str, list[str], dict[str, Any]]] = {}
+    for service, entity_id, data in calls:
+        key = (service, repr(sorted(data.items())))
+        if key not in groups:
+            groups[key] = (service, [], data)
+        groups[key][1].append(entity_id)
+    return list(groups.values())
+
+
+async def _send_frame(hass: HomeAssistant, calls: list[Call]) -> None:
+    """Send one frame and wait for it to land, so commands never pile up.
+
+    A bulb that is slow or errors cannot stall the effect: the frame gives up after
+    CALL_TIMEOUT and failures are logged at debug level.
+    """
+    coros = [
+        hass.services.async_call("light", service, {"entity_id": ids, **data}, blocking=True)
+        for service, ids, data in group_calls(calls)
+    ]
+    if not coros:
+        return
+    try:
+        results = await asyncio.wait_for(
+            asyncio.gather(*coros, return_exceptions=True), CALL_TIMEOUT
+        )
+    except TimeoutError:
+        _LOGGER.debug("Effect frame took longer than %s s; moving on", CALL_TIMEOUT)
+        return
+    for result in results:
+        if isinstance(result, Exception):
+            _LOGGER.debug("Effect call failed: %s", result)
+
+
 async def async_run_effect(
     hass: HomeAssistant,
     *,
@@ -180,10 +226,7 @@ async def async_run_effect(
     st = RunState()
     while True:
         frame = frame_fn(_available_bulbs(hass, bulb_entity_ids), st)
-        for service, entity_id, data in frame.calls:
-            await hass.services.async_call(
-                "light", service, {"entity_id": entity_id, **data}, blocking=False
-            )
+        await _send_frame(hass, frame.calls)
         if frame.advance:
             st.step += 1
         await asyncio.sleep(frame.wait)

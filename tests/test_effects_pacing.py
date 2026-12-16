@@ -51,7 +51,6 @@ async def _run_on_slow_radio(
     return backlog, time.monotonic() - t_stop
 
 
-@pytest.mark.xfail(strict=True, reason="fire-and-forget effects queue without limit (fixed next commit)")
 @pytest.mark.parametrize("effect", ["Colour Cycle", "Rainbow Chase", "Strobe", "Police"])
 async def test_effect_does_not_build_a_backlog_on_a_slow_radio(
     hass: HomeAssistant, effect: str
