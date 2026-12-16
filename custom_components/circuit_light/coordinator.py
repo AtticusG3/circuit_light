@@ -8,7 +8,7 @@ snapshot. Everything the Circuit Light reports is a pure function of that snapsh
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any, cast
 
@@ -59,22 +59,21 @@ class CircuitLightCoordinator(DataUpdateCoordinator[CircuitLightSnapshot]):
         super().__init__(
             hass, logger=_LOGGER, name=f"{DOMAIN}-{entry.entry_id}", config_entry=entry
         )
+        self._entry = entry
         self.power_entity_id: str = entry.data[CONF_POWER_ENTITY]
         self.bulb_entity_ids: tuple[str, ...] = tuple(entry.data[CONF_BULB_ENTITIES])
-        self._unsub: Callable[[], None] | None = None
 
     async def async_config_entry_first_refresh(self) -> None:
         await super().async_config_entry_first_refresh()
-        self._unsub = async_track_state_change_event(
-            self.hass,
-            [self.power_entity_id, *self.bulb_entity_ids],
-            self._async_state_changed,
+        # The base class already registers async_shutdown on the entry's unload;
+        # the state listener is dropped the same way.
+        self._entry.async_on_unload(
+            async_track_state_change_event(
+                self.hass,
+                [self.power_entity_id, *self.bulb_entity_ids],
+                self._async_state_changed,
+            )
         )
-
-    async def async_shutdown(self) -> None:
-        if self._unsub is not None:
-            self._unsub()
-            self._unsub = None
 
     async def _async_update_data(self) -> CircuitLightSnapshot:
         return self._build_snapshot()

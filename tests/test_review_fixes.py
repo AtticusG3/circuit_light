@@ -44,3 +44,19 @@ async def test_cancelling_the_caller_is_not_swallowed(
     with pytest.raises(asyncio.CancelledError):
         await caller
     await asyncio.wait({task})  # let the effect finish stopping before teardown
+
+
+async def test_unload_stops_listening_and_shuts_the_coordinator_down(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """Finding 2: unload runs the base coordinator shutdown and drops the listener."""
+    entry = setup_integration
+    coordinator = entry.runtime_data
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert coordinator._shutdown_requested is True
+    before = coordinator.data
+    hass.states.async_set("light.bulb_1", "off")
+    await hass.async_block_till_done()
+    assert coordinator.data is before, "coordinator still tracks state after unload"
