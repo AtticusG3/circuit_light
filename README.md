@@ -12,8 +12,6 @@ It is designed for setups where:
 
 The integration is **config-flow based** (set up in the UI), has **local push updates** (it listens to state changes), and creates **one** `light` entity per config entry.
 
-> Note: The screenshot in this README references `docs/screenshot.png`. If you don’t have that file in your checkout, you can remove this line or add a screenshot at that path.
-
 ## What it does
 
 When you turn the Circuit Light entity on, it:
@@ -58,11 +56,13 @@ It also includes 8 built-in **effects** (“Christmas Lights”, “Colour Cycle
 
 ## Installation
 
+Requires Home Assistant **2026.9 or later**.
+
 ### Install with HACS (custom repository)
 
 1. In Home Assistant, open **HACS**.
 2. Go to **⋮ → Custom repositories**.
-3. Add this repository URL as an **Integration**.
+3. Add `https://github.com/AtticusG3/circuit_light` as an **Integration** (HACS installs from GitHub only; the GitHub copy is synced from Gitea).
 4. Install **Circuit Light** from HACS.
 5. Restart Home Assistant.
 6. Add it via **Settings → Devices & services → Add integration → Circuit Light**.
@@ -86,14 +86,14 @@ During setup you’ll be asked for:
 After adding the integration, the options flow (from the device/integration page) lets you change:
 
 - **Name**, **power entity** and **bulb entities**: the same fields as the initial setup. Saving revalidates and reloads the entry.
-- **Hide child entities**: when enabled (default), the selected power + bulb entities are hidden in the entity registry (hidden by the integration).
+- **Hide child entities**: when enabled (default), the selected power + bulb entities are hidden in the entity registry (hidden by the integration). Turning it off, or changing the entities, unhides the ones it hid.
 
 ## Notes / limitations
 
 - The Circuit Light entity is a **virtual wrapper** around existing entities; it does not talk to hardware directly.
 - Availability and on/off state are derived from the selected **power entity** state.
 - One Circuit Light per power entity is checked at setup only: the setup flow rejects a power entity another Circuit Light already uses. The options flow does not check this, so don't repoint a Circuit Light at a power entity another one already uses.
-- Effects run until changed/turned off, and will stop automatically when you turn the Circuit Light entity off.
+- Effects run until changed/turned off, and stop as soon as you turn the Circuit Light entity off. They step at most twice a second and fade between steps so Zigbee and Wi-Fi networks keep up; Strobe flashes once a second.
 - Turning the Circuit Light off does not send a turn-off to the bulbs; the relay opens and the bulbs lose power.
 
 ## Support / links

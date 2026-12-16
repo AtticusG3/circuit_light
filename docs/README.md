@@ -2,7 +2,7 @@
 
 # Circuit Light docs
 
-> **Type:** Reference (index) · **Audience:** everyone · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+> **Type:** Reference (index) · **Audience:** everyone · **Last reviewed:** 2026-12-16 · **Owner:** @kevynwatkins
 
 ## Start here
 
@@ -31,7 +31,7 @@ flowchart LR
 
 ## All pages
 
-Legend: 🟢 current · 🔵 planned
+Legend: 🟢 current or done · 🔵 planned · 🟡 needs info · ⚪ shelved
 
 | Section | Page | Type | Status | Last reviewed |
 |---|---|---|---|---|
@@ -39,10 +39,11 @@ Legend: 🟢 current · 🔵 planned
 | Explanation | [Architecture](architecture.md) | Explanation | 🟢 | 2026-11-22 |
 | Reference | [Config](reference/config.md) | Reference | 🟢 | 2026-11-22 |
 | Decisions | [ADR 0001: command model](adr/0001-command-model-and-derived-state.md) | Explanation | 🟢 | 2026-11-22 |
-| Plans | [Spec 0001: power-restore re-assert](specs/0001-power-restore-reassert.md) | Plan | 🔵 planned, not built | 2026-11-22 |
-| Plans | [Ticket 0001: one snapshot builder](tickets/0001-single-snapshot-builder.md) | Plan | 🔵 planned | 2026-11-22 |
-| Plans | [Ticket 0002: re-assert after power restore](tickets/0002-reassert-after-power-restore.md) | Plan | 🔵 planned | 2026-11-22 |
-| Plans | [Ticket 0003: re-assert options toggle](tickets/0003-reassert-options-toggle.md) | Plan | 🔵 planned | 2026-11-22 |
+| Plans | [Ticket 0004: wait for bulbs after power on](tickets/0004-wait-for-bulbs-after-power-on.md) | Plan | 🟡 needs info | 2026-12-16 |
+| Plans | [Spec 0001: power-restore re-assert](specs/0001-power-restore-reassert.md) | Plan | ⚪ shelved | 2026-12-16 |
+| Plans | [Ticket 0001: one snapshot builder](tickets/0001-single-snapshot-builder.md) | Plan | 🟢 done | 2026-12-16 |
+| Plans | [Ticket 0002: re-assert after power restore](tickets/0002-reassert-after-power-restore.md) | Plan | ⚪ shelved | 2026-12-16 |
+| Plans | [Ticket 0003: re-assert options toggle](tickets/0003-reassert-options-toggle.md) | Plan | ⚪ shelved | 2026-12-16 |
 | Agents | [Issue tracker](agents/issue-tracker.md) | Reference | 🟢 | 2026-11-22 |
 | Agents | [Triage labels](agents/triage-labels.md) | Reference | 🟢 | 2026-11-22 |
 | Agents | [Domain docs](agents/domain.md) | Reference | 🟢 | 2026-11-22 |
@@ -62,6 +63,7 @@ Planned pages (not yet written): runbook, user guide, API reference, ADR log ind
 - [0001: One snapshot builder in the coordinator](tickets/0001-single-snapshot-builder.md)
 - [0002: Re-assert the last command after a power restore](tickets/0002-reassert-after-power-restore.md)
 - [0003: Options toggle for re-assert after power restore](tickets/0003-reassert-options-toggle.md)
+- [0004: Wait for the bulbs after closing the relay](tickets/0004-wait-for-bulbs-after-power-on.md)
 - [Architecture](architecture.md)
 - [Changelog](../CHANGELOG.md)
 - [Circuit Light (Home Assistant Integration)](../README.md)

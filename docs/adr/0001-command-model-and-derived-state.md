@@ -3,9 +3,9 @@
 [Docs home](../README.md) › [Decisions](../README.md#all-pages) › ADR 0001
 
 Date: 2026-11-13
-Status: Accepted
+Status: Accepted in part (points 1-2); points 3-4 superseded 2026-12-16
 
-> **Type:** Explanation (ADR) · **Audience:** developers · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+> **Type:** Explanation (ADR) · **Audience:** developers · **Last reviewed:** 2026-12-16 · **Owner:** @kevynwatkins
 
 ## Context
 
@@ -44,8 +44,10 @@ contradicts the user's last command.
 - Direct relay automations become safe: they no longer surprise the user with lights
   turning themselves on.
 
-Note: the re-assert half of this ADR is not implemented yet. See
-[spec 0001](../specs/0001-power-restore-reassert.md) and its tickets for the plan.
+Update 2026-12-16: points 3 and 4 (re-assert) are **superseded and not planned**. Kevyn has
+not seen flash-back-on on his circuits, and re-sending "off" after the relay closes would
+leave the Circuit Light showing on with the room dark. Points 1 and 2 stand. See
+[spec 0001](../specs/0001-power-restore-reassert.md), now shelved.
 
 ## See also
 
@@ -56,6 +58,7 @@ Note: the re-assert half of this ADR is not implemented yet. See
 ## Linked from
 
 <!-- backlinks:start -->
+- [0004: Wait for the bulbs after closing the relay](../tickets/0004-wait-for-bulbs-after-power-on.md)
 - [Architecture](../architecture.md)
 - [Circuit Light docs](../README.md)
 - [circuit_light](../../AGENTS.md)

@@ -4,7 +4,7 @@ Parent: docs/specs/0001-power-restore-reassert.md
 
 [Docs home](../README.md) › Plans
 
-> **Type:** Plan (ticket) · **Audience:** implementers · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+> **Type:** Plan (ticket) · **Audience:** implementers · **Last reviewed:** 2026-12-16 · **Owner:** @kevynwatkins
 
 **What to build:** The coordinator builds its snapshot in exactly one place. Today
 the same state-reading code exists twice (initial/poll refresh and the
@@ -15,14 +15,14 @@ and the coordinator behaves identically".
 
 **Blocked by:** None (can start immediately).
 
-**Status:** ready-for-agent
+**Status:** done (2026-12-16, refactor on branch refactor/option-16-simplify)
 
 ## Acceptance criteria
 
-- [ ] The coordinator reads underlying states in one shared builder used by both
+- [x] The coordinator reads underlying states in one shared builder used by both
       the refresh path and the state-changed path.
-- [ ] No behaviour change: existing coordinator and light tests pass unmodified.
-- [ ] Snapshot contents and timing are identical (same data shape, same push on
+- [x] No behaviour change: existing coordinator and light tests pass unmodified.
+- [x] Snapshot contents and timing are identical (same data shape, same push on
       state change).
 
 ## See also
