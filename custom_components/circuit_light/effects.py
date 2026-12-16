@@ -189,28 +189,31 @@ def group_calls(calls: list[Call]) -> list[tuple[str, list[str], dict[str, Any]]
     return list(groups.values())
 
 
-async def _send_frame(hass: HomeAssistant, calls: list[Call]) -> None:
+async def _send_frame(hass: HomeAssistant, calls: list[Call]) -> bool:
     """Send one frame and wait for it to land, so commands never pile up.
 
     A bulb that is slow or errors cannot stall the effect: the frame gives up after
-    CALL_TIMEOUT and failures are logged at debug level.
+    CALL_TIMEOUT and failures are logged at debug level. Returns False on a timeout.
+    Home Assistant cancels the per-bulb calls of a timed-out frame, so nothing from
+    it lands later.
     """
     coros = [
         hass.services.async_call("light", service, {"entity_id": ids, **data}, blocking=True)
         for service, ids, data in group_calls(calls)
     ]
     if not coros:
-        return
+        return True
     try:
         results = await asyncio.wait_for(
             asyncio.gather(*coros, return_exceptions=True), CALL_TIMEOUT
         )
     except TimeoutError:
-        _LOGGER.debug("Effect frame took longer than %s s; moving on", CALL_TIMEOUT)
-        return
+        _LOGGER.debug("Effect frame took longer than %s s; backing off", CALL_TIMEOUT)
+        return False
     for result in results:
         if isinstance(result, Exception):
             _LOGGER.debug("Effect call failed: %s", result)
+    return True
 
 
 async def async_run_effect(
@@ -227,7 +230,9 @@ async def async_run_effect(
     while True:
         bulbs = _available_bulbs(hass, bulb_entity_ids)
         frame = frame_fn(bulbs, st) if bulbs else IDLE
-        await _send_frame(hass, frame.calls)
+        landed = await _send_frame(hass, frame.calls)
         if frame.advance:
             st.step += 1
-        await asyncio.sleep(max(frame.wait, MIN_FRAME))
+        # A frame that timed out means the network is struggling: give it as long
+        # again before the next frame rather than adding to the load.
+        await asyncio.sleep(max(frame.wait, MIN_FRAME) if landed else CALL_TIMEOUT)
