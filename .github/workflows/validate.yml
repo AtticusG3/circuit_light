@@ -1,8 +1,11 @@
 name: HACS Validate
 
+# HACS validates the GitHub copy, which only changes when the githinge sync
+# fast-forwards it from Gitea master. Checking it on every push or PR would test
+# a different commit from the one under review, so it runs daily and on demand.
 on:
-  push:
-  pull_request:
+  schedule:
+    - cron: "17 20 * * *"
   workflow_dispatch:
 
 permissions:
