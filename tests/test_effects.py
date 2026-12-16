@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Callable, Coroutine
 from typing import Any
 
 import pytest
-
 from homeassistant.const import STATE_UNAVAILABLE
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 from homeassistant.core import HomeAssistant
 
 from custom_components.circuit_light import effects as effects_mod
@@ -65,7 +62,7 @@ async def test_each_effect_ticks_once_and_issues_service_calls(
     ) -> None:
         if domain == "light" and service in ("turn_on", "turn_off"):
             calls.append((domain, service, dict(service_data or {})))
-        return None
+        return
 
     monkeypatch.setattr(type(hass.services), "async_call", _spy)
     limits: dict[EffectFn, int] = {
@@ -74,7 +71,7 @@ async def test_each_effect_ticks_once_and_issues_service_calls(
         effects_mod.effect_warm_fade: 2,     # increasing -> sleep -> decreasing -> sleep
         effects_mod.effect_colour_wipe: 2,   # position increments; second loop triggers reset path
     }
-    stop_after = limits[effect_fn] if effect_fn in limits else 1
+    stop_after = limits.get(effect_fn, 1)
 
     class _AIO:
         def __init__(self) -> None:
@@ -84,7 +81,7 @@ async def test_each_effect_ticks_once_and_issues_service_calls(
             self.calls += 1
             if self.calls >= stop_after:
                 raise _StopEffect
-            return None
+            return
 
     monkeypatch.setattr(effects_mod, "asyncio", _AIO())
 
@@ -123,7 +120,7 @@ async def test_effects_handle_no_available_bulbs_branch(
                 self.calls += 1
                 if self.calls >= 2:
                     raise _StopEffect
-                return None
+                return
 
         monkeypatch.setattr(effects_mod, "asyncio", _AIO())
         with pytest.raises(_StopEffect):

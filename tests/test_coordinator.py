@@ -3,7 +3,7 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.circuit_light.const import DATA_KEY, DOMAIN
+from custom_components.circuit_light.const import DATA_KEY
 
 
 async def test_coordinator_updates_on_state_change(

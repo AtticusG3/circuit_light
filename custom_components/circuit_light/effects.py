@@ -9,7 +9,6 @@ from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.util.color import color_temperature_mired_to_kelvin
 
-
 EFFECT_LIST = [
     "Christmas Lights",
     "Colour Cycle",

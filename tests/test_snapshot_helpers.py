@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from homeassistant.components.light import ColorMode, LightEntityFeature
 from homeassistant.const import STATE_ON, STATE_UNAVAILABLE
 

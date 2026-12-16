@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 import pytest
-
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.circuit_light.const import CONF_BULB_ENTITIES, CONF_NAME, CONF_POWER_ENTITY, DOMAIN
+from custom_components.circuit_light.const import (
+    CONF_BULB_ENTITIES,
+    CONF_NAME,
+    CONF_POWER_ENTITY,
+)
 
 
 async def test_options_flow_reports_validation_error(

@@ -4,14 +4,18 @@ from collections.abc import Mapping
 from typing import Any
 
 import probatio as vol
-
 from homeassistant import config_entries
-from homeassistant.core import HomeAssistant
 from homeassistant.helpers import selector
 
-from .const import DOMAIN
-from .const import CONF_BULB_ENTITIES, CONF_HIDE_CHILD_ENTITIES, CONF_NAME, CONF_POWER_ENTITY
 from .api import ApiValidationError, async_validate_config
+from .const import (
+    CONF_BULB_ENTITIES,
+    CONF_HIDE_CHILD_ENTITIES,
+    CONF_NAME,
+    CONF_POWER_ENTITY,
+    DOMAIN,
+)
+
 
 class CircuitLightConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Circuit Light."""
