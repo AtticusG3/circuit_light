@@ -1,13 +1,15 @@
+"""Setup and options flows: pick a power entity and the bulbs it feeds."""
+
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import Any
 
 import probatio as vol
 from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 
-from .api import ApiValidationError, async_validate_config
 from .const import (
     CONF_BULB_ENTITIES,
     CONF_HIDE_CHILD_ENTITIES,
@@ -16,177 +18,109 @@ from .const import (
     DOMAIN,
 )
 
+POWER_SELECTOR = selector.EntitySelector(selector.EntitySelectorConfig(domain=["switch", "light"]))
+BULBS_SELECTOR = selector.EntitySelector(
+    selector.EntitySelectorConfig(domain=["light"], multiple=True)
+)
+
+
+def _validation_error(hass: HomeAssistant, power: str, bulbs: list[str]) -> str | None:
+    """Return the form error key if any selected entity does not exist."""
+    reg = er.async_get(hass)
+
+    def exists(entity_id: str) -> bool:
+        return reg.async_get(entity_id) is not None or hass.states.get(entity_id) is not None
+
+    if not exists(power):
+        return "invalid_power_entity"
+    if not all(exists(b) for b in bulbs):
+        return "invalid_bulb_entities"
+    return None
+
 
 class CircuitLightConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
-    """Handle a config flow for Circuit Light."""
-
     VERSION = 1
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Handle the initial step."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            try:
-                validated = await async_validate_config(
-                    self.hass,
-                    name=user_input[CONF_NAME],
-                    power_entity_id=user_input[CONF_POWER_ENTITY],
-                    bulb_entity_ids=list(user_input[CONF_BULB_ENTITIES]),
-                )
-            except ApiValidationError as exc:
-                errors["base"] = str(exc)
+            power = user_input[CONF_POWER_ENTITY]
+            bulbs = list(user_input[CONF_BULB_ENTITIES])
+            if error := _validation_error(self.hass, power, bulbs):
+                errors["base"] = error
             else:
-                await self.async_set_unique_id(validated.power_entity_id)
+                await self.async_set_unique_id(power)
                 self._abort_if_unique_id_configured()
+                name = user_input[CONF_NAME].strip()
                 return self.async_create_entry(
-                    title=validated.name,
-                    data={
-                        CONF_NAME: validated.name,
-                        CONF_POWER_ENTITY: validated.power_entity_id,
-                        CONF_BULB_ENTITIES: list(validated.bulb_entity_ids),
-                    },
+                    title=name,
+                    data={CONF_NAME: name, CONF_POWER_ENTITY: power, CONF_BULB_ENTITIES: bulbs},
                 )
 
         data_schema = vol.Schema(
             {
                 vol.Required(CONF_NAME): str,
-                vol.Required(CONF_POWER_ENTITY): selector.EntitySelector(
-                    selector.EntitySelectorConfig(
-                        domain=["switch", "light"]
-                    )
-                ),
-                vol.Required(CONF_BULB_ENTITIES): selector.EntitySelector(
-                    selector.EntitySelectorConfig(
-                        domain=["light"], multiple=True
-                    )
-                ),
+                vol.Required(CONF_POWER_ENTITY): POWER_SELECTOR,
+                vol.Required(CONF_BULB_ENTITIES): BULBS_SELECTOR,
             }
         )
-
-        return self.async_show_form(
-            step_id="user",
-            data_schema=data_schema,
-            errors=errors,
-        )
+        return self.async_show_form(step_id="user", data_schema=data_schema, errors=errors)
 
     @staticmethod
     def async_get_options_flow(
         config_entry: config_entries.ConfigEntry,
     ) -> config_entries.OptionsFlow:
-        """Create the options flow."""
         return OptionsFlowHandler()
-
-    async def async_step_reauth(self, _entry_data: Mapping[str, Any]) -> config_entries.ConfigFlowResult:
-        return await self.async_step_reauth_confirm()
-
-    async def async_step_reauth_confirm(
-        self, user_input: dict[str, Any] | None = None
-    ) -> config_entries.ConfigFlowResult:
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            reauth_entry = self._get_reauth_entry()
-            try:
-                validated = await async_validate_config(
-                    self.hass,
-                    name=reauth_entry.title,
-                    power_entity_id=user_input[CONF_POWER_ENTITY],
-                    bulb_entity_ids=list(user_input[CONF_BULB_ENTITIES]),
-                )
-            except ApiValidationError as exc:
-                errors["base"] = str(exc)
-            else:
-                self.hass.config_entries.async_update_entry(
-                    reauth_entry,
-                    data={
-                        **reauth_entry.data,
-                        CONF_POWER_ENTITY: validated.power_entity_id,
-                        CONF_BULB_ENTITIES: list(validated.bulb_entity_ids),
-                    },
-                )
-                await self.hass.config_entries.async_reload(reauth_entry.entry_id)
-                return self.async_abort(reason="reauth_successful")
-
-        data_schema = vol.Schema(
-            {
-                vol.Required(CONF_POWER_ENTITY): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain=["switch", "light"])
-                ),
-                vol.Required(CONF_BULB_ENTITIES): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain=["light"], multiple=True)
-                ),
-            }
-        )
-        return self.async_show_form(step_id="reauth_confirm", data_schema=data_schema, errors=errors)
 
 
 class OptionsFlowHandler(config_entries.OptionsFlow):
-    """Handle an options flow for Circuit Light."""
-
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> config_entries.ConfigFlowResult:
-        """Manage the options."""
         errors: dict[str, str] = {}
         if user_input is not None:
-            # Apply changes to the config entry and reload so the entity picks up new targets.
-            # Note: options flows normally only write options, but this integration's core
-            # configuration lives in entry.data (power_entity / bulb_entities).
-            try:
-                validated = await async_validate_config(
-                    self.hass,
-                    name=user_input[CONF_NAME],
-                    power_entity_id=user_input[CONF_POWER_ENTITY],
-                    bulb_entity_ids=list(user_input[CONF_BULB_ENTITIES]),
-                )
-            except ApiValidationError as exc:
-                errors["base"] = str(exc)
+            # This integration's core settings live in entry.data, so the options
+            # flow edits data as well as options.
+            power = user_input[CONF_POWER_ENTITY]
+            bulbs = list(user_input[CONF_BULB_ENTITIES])
+            if error := _validation_error(self.hass, power, bulbs):
+                errors["base"] = error
             else:
+                name = user_input[CONF_NAME].strip()
                 new_options = {
                     **self.config_entry.options,
-                    CONF_HIDE_CHILD_ENTITIES: bool(
-                        user_input.get(CONF_HIDE_CHILD_ENTITIES, True)
-                    ),
+                    CONF_HIDE_CHILD_ENTITIES: bool(user_input.get(CONF_HIDE_CHILD_ENTITIES, True)),
                 }
                 self.hass.config_entries.async_update_entry(
                     self.config_entry,
-                    title=validated.name,
+                    title=name,
                     data={
                         **self.config_entry.data,
-                        CONF_NAME: validated.name,
-                        CONF_POWER_ENTITY: validated.power_entity_id,
-                        CONF_BULB_ENTITIES: list(validated.bulb_entity_ids),
+                        CONF_NAME: name,
+                        CONF_POWER_ENTITY: power,
+                        CONF_BULB_ENTITIES: bulbs,
                     },
                     options=self.config_entry.options,
                 )
                 await self.hass.config_entries.async_reload(self.config_entry.entry_id)
                 return self.async_create_entry(title="", data=new_options)
 
-        # Get current values from config entry
-        current_name = self.config_entry.data.get(CONF_NAME, "")
-        current_power_entity = self.config_entry.data.get(CONF_POWER_ENTITY, "")
-        current_bulb_entities = self.config_entry.data.get(CONF_BULB_ENTITIES, [])
-        current_hide_children = self.config_entry.options.get(CONF_HIDE_CHILD_ENTITIES, True)
-
+        data = self.config_entry.data
         data_schema = vol.Schema(
             {
-                vol.Required(CONF_NAME, default=current_name): str,
-                vol.Required(CONF_POWER_ENTITY, default=current_power_entity): selector.EntitySelector(
-                    selector.EntitySelectorConfig(
-                        domain=["switch", "light"]
-                    )
-                ),
-                vol.Required(CONF_BULB_ENTITIES, default=current_bulb_entities): selector.EntitySelector(
-                    selector.EntitySelectorConfig(
-                        domain=["light"], multiple=True
-                    )
-                ),
+                vol.Required(CONF_NAME, default=data.get(CONF_NAME, "")): str,
+                vol.Required(
+                    CONF_POWER_ENTITY, default=data.get(CONF_POWER_ENTITY, "")
+                ): POWER_SELECTOR,
+                vol.Required(
+                    CONF_BULB_ENTITIES, default=data.get(CONF_BULB_ENTITIES, [])
+                ): BULBS_SELECTOR,
                 vol.Required(
                     CONF_HIDE_CHILD_ENTITIES,
-                    default=bool(current_hide_children),
+                    default=bool(self.config_entry.options.get(CONF_HIDE_CHILD_ENTITIES, True)),
                 ): bool,
             }
         )
-
         return self.async_show_form(step_id="init", data_schema=data_schema, errors=errors)

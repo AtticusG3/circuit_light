@@ -18,12 +18,8 @@ async def test_options_flow_reports_validation_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from custom_components.circuit_light import config_flow
-    from custom_components.circuit_light.api import ApiValidationError
 
-    async def _raise(*_args: object, **_kwargs: object) -> None:
-        raise ApiValidationError("boom")
-
-    monkeypatch.setattr(config_flow, "async_validate_config", _raise)
+    monkeypatch.setattr(config_flow, "_validation_error", lambda *_a: "boom")
 
     result = await hass.config_entries.options.async_init(setup_integration.entry_id)
     assert result["type"] == FlowResultType.FORM

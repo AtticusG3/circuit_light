@@ -10,7 +10,6 @@ from custom_components.circuit_light.coordinator import (
     snapshot_available,
     snapshot_brightness,
     snapshot_color_mode,
-    snapshot_color_temp,
     snapshot_color_temp_kelvin,
     snapshot_hs_color,
     snapshot_is_on,
@@ -51,17 +50,6 @@ def test_snapshot_brightness_averages_and_skips_unavailable() -> None:
     assert snapshot_brightness(data) == 150
     assert snapshot_brightness(_snap(BulbSnapshot("light.a", STATE_UNAVAILABLE, {}))) is None
     assert snapshot_brightness(None) is None
-
-
-def test_snapshot_color_temp_mireds_and_kelvin_conversion() -> None:
-    data = _snap(
-        BulbSnapshot("light.a", "on", {"color_temp": 200.0}),
-        BulbSnapshot("light.b", "on", {"color_temp_kelvin": 4000}),
-        BulbSnapshot("light.c", STATE_UNAVAILABLE, {"color_temp": 100.0}),
-    )
-    # average of 200 mired + (1_000_000 / 4000 = 250 mired) => 225
-    assert snapshot_color_temp(data) == 225.0
-    assert snapshot_color_temp(None) is None
 
 
 def test_snapshot_color_temp_kelvin_prefers_kelvin_and_converts_mireds() -> None:

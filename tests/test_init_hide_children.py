@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -10,7 +11,6 @@ from custom_components.circuit_light.const import (
     CONF_HIDE_CHILD_ENTITIES,
     CONF_NAME,
     CONF_POWER_ENTITY,
-    DATA_KEY,
     DOMAIN,
 )
 
@@ -90,7 +90,7 @@ async def test_setup_entry_hides_child_entities_by_default(hass: HomeAssistant) 
     assert reg_light_bulb_2 is not None
     assert reg_light_bulb_2.hidden_by == er.RegistryEntryHider.INTEGRATION
 
-    assert entry.entry_id in hass.data[DATA_KEY]
+    assert entry.runtime_data.data is not None
 
 
 async def test_unload_entry_unhides_only_entities_hidden_by_integration(
@@ -168,5 +168,17 @@ async def test_unload_entry_unhides_only_entities_hidden_by_integration(
     reg_light_bulb_1 = entity_reg.async_get("light.bulb_1")
     assert reg_light_bulb_1 is not None
     assert reg_light_bulb_1.hidden_by is None
-    assert entry.entry_id not in hass.data.get(DATA_KEY, {})
+    assert entry.state.value == "not_loaded"
 
+
+
+async def test_unload_stops_when_platform_unload_fails(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed platform unload leaves the entry and its hidden children as they were."""
+
+    async def _fail(*_args: object) -> bool:
+        return False
+
+    monkeypatch.setattr(hass.config_entries, "async_unload_platforms", _fail)
+    assert await hass.config_entries.async_unload(setup_integration.entry_id) is False

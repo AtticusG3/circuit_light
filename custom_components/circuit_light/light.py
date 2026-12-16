@@ -1,3 +1,6 @@
+"""The Circuit Light entity: commands go out as service calls, state comes back
+from the coordinator's snapshot."""
+
 from __future__ import annotations
 
 import asyncio
@@ -6,6 +9,7 @@ from typing import Any
 from homeassistant.components.light import (
     ATTR_BRIGHTNESS,
     ATTR_COLOR_NAME,
+    ATTR_COLOR_TEMP_KELVIN,
     ATTR_EFFECT,
     ATTR_HS_COLOR,
     ATTR_RGB_COLOR,
@@ -19,19 +23,14 @@ from homeassistant.components.light import (
     LightEntityFeature,
     filter_turn_on_params,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.util import slugify
 
-from .const import (
-    ATTR_COLOR_TEMP_KELVIN,
-    CONF_NAME,
-    DATA_KEY,
-    DOMAIN,
-)
+from . import CircuitLightConfigEntry
+from .const import CONF_NAME, DOMAIN
 from .coordinator import (
     CircuitLightCoordinator,
     snapshot_available,
@@ -47,66 +46,45 @@ from .coordinator import (
     snapshot_supported_features,
     snapshot_xy_color,
 )
-from .effects import EFFECT_LIST
+from .effects import EFFECT_LIST, async_run_effect
 
 PARALLEL_UPDATES = 1
+
+# turn_on parameters that are forwarded to the bulbs; anything else is a bare turn on.
+ADJUSTMENTS = (
+    ATTR_BRIGHTNESS,
+    ATTR_COLOR_NAME,
+    ATTR_COLOR_TEMP_KELVIN,
+    ATTR_HS_COLOR,
+    ATTR_RGB_COLOR,
+    ATTR_TRANSITION,
+    ATTR_XY_COLOR,
+)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: CircuitLightConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    """Set up Circuit Light platform."""
-    entry_data = hass.data[DATA_KEY][entry.entry_id]
-    async_add_entities([CircuitLight(entry, entry_data.coordinator)])
+    async_add_entities([CircuitLight(entry, entry.runtime_data)])
 
 
 class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
-    """Representation of a Circuit Light."""
-
     _attr_has_entity_name = False
 
-    def __init__(self, entry: ConfigEntry, coordinator: CircuitLightCoordinator) -> None:
-        """Initialize the Circuit Light."""
+    def __init__(
+        self, entry: CircuitLightConfigEntry, coordinator: CircuitLightCoordinator
+    ) -> None:
         self.entry = entry
         super().__init__(coordinator)
-        # Use the config entry unique_id (power entity id) for stable entity registry entries.
+        # The unique_id is the power entity picked at setup, so the registry entry is stable.
         self._attr_unique_id = entry.unique_id or entry.entry_id
         self._attr_suggested_object_id = slugify(self.name or entry.title or entry.entry_id)
-        self._attr_effect = None
+        self._attr_effect: str | None = None
         self._effect_task: asyncio.Task[None] | None = None
 
-    async def _async_cancel_effect_task(self) -> None:
-        """Cancel an in-flight effect and wait for it to stop."""
-        task = self._effect_task
-        if task is None:
-            return
-        self._effect_task = None
-        task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
-
-        if self._attr_effect is not None:
-            self._attr_effect = None
-            self.async_write_ha_state()
-
-    @property
-    def power_entity_id(self) -> str:
-        """Return the power entity ID."""
-        return self.coordinator.power_entity_id
-
-    @property
-    def bulb_entities(self) -> list[str]:
-        """Return the bulb entity IDs."""
-        return list(self.coordinator.bulb_entity_ids)
-
-    async def async_will_remove_from_hass(self) -> None:
-        """Run when entity will be removed from hass."""
-        await super().async_will_remove_from_hass()
-        await self._async_cancel_effect_task()
+    # State: everything is read from the snapshot.
 
     @property
     def name(self) -> str | None:
@@ -114,22 +92,18 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
 
     @property
     def is_on(self) -> bool:
-        """Return true if light is on."""
         return snapshot_is_on(self.coordinator.data)
 
     @property
     def available(self) -> bool:
-        """Return true if device is available."""
         return snapshot_available(self.coordinator.data)
 
     @property
     def brightness(self) -> int | None:
-        """Return the brightness of this light between 0..255."""
         return snapshot_brightness(self.coordinator.data)
 
     @property
     def color_temp_kelvin(self) -> int | None:
-        """Return the color temperature in kelvin."""
         return snapshot_color_temp_kelvin(self.coordinator.data)
 
     @property
@@ -144,7 +118,6 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
 
     @property
     def hs_color(self) -> tuple[float, float] | None:
-        """Return the HS color value."""
         return snapshot_hs_color(self.coordinator.data)
 
     @property
@@ -157,31 +130,25 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
 
     @property
     def color_mode(self) -> ColorMode:
-        """Return the color mode of the light."""
         if self._attr_effect is not None:
-            # While rendering an effect, Home Assistant expects a restrictive color_mode.
-            # These effects do not support adjustments, so report on/off.
+            # An effect overwrites any adjustment, so report on/off only while it runs.
             return ColorMode.ONOFF
         return snapshot_color_mode(self.coordinator.data)
 
     @property
     def supported_color_modes(self) -> set[ColorMode]:
-        """Flag supported color modes."""
         return snapshot_supported_color_modes(self.coordinator.data)
 
     @property
     def supported_features(self) -> LightEntityFeature:
-        """Flag supported features."""
         return snapshot_supported_features(self.coordinator.data)
 
     @property
     def effect_list(self) -> list[str]:
-        """Return the list of supported effects."""
         return list(EFFECT_LIST)
 
     @property
     def effect(self) -> str:
-        """Return the current effect."""
         return self._attr_effect or EFFECT_OFF
 
     @property
@@ -193,88 +160,71 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
             model="Virtual Circuit Light",
         )
 
+    # Commands.
+
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Turn the light on."""
-        # Always request power on; coordinator/state updates will reflect availability.
-        power_domain = self.power_entity_id.split(".", 1)[0]
-        await self.hass.services.async_call(power_domain, "turn_on", {"entity_id": self.power_entity_id}, blocking=False)
+        await self._call_power("turn_on")
+        await self._async_cancel_effect_task()
 
-        # Handle effect
-        if ATTR_EFFECT in kwargs and kwargs[ATTR_EFFECT] is not None:
-            effect_name = kwargs[ATTR_EFFECT]
-            if effect_name == EFFECT_OFF:
-                await self._async_cancel_effect_task()
-                return
-
-            # Stop any previous effect before starting a new one.
-            await self._async_cancel_effect_task()
-            self._attr_effect = effect_name
-            self._effect_task = self.hass.async_create_background_task(
-                self._run_effect(effect_name),
-                name=f"{DOMAIN} effect: {effect_name}",
-            )
-            self.async_write_ha_state()
+        effect = kwargs.get(ATTR_EFFECT)
+        if effect == EFFECT_OFF:
             return
-
-        # Handle color/brightness/transition
-        if any(
-            key in kwargs
-            for key in (
-                ATTR_BRIGHTNESS,
-                ATTR_COLOR_NAME,
-                ATTR_COLOR_TEMP_KELVIN,
-                ATTR_HS_COLOR,
-                ATTR_RGB_COLOR,
-                ATTR_TRANSITION,
-                ATTR_XY_COLOR,
+        if effect is not None:
+            self._attr_effect = effect
+            self._effect_task = self.hass.async_create_background_task(
+                self._run_effect(effect), name=f"{DOMAIN} effect: {effect}"
             )
-        ):
-            await self._async_cancel_effect_task()
-            # Turn on bulbs with provided kwargs, normalized to HA's current service schema.
-            service_data = filter_turn_on_params(self, kwargs)
+        else:
+            data = (
+                filter_turn_on_params(self, kwargs)
+                if any(key in kwargs for key in ADJUSTMENTS)
+                else {}
+            )
             await self.hass.services.async_call(
                 "light",
                 "turn_on",
-                {**service_data, "entity_id": self.bulb_entities},
+                {**data, "entity_id": list(self.coordinator.bulb_entity_ids)},
                 blocking=False,
             )
-            self.async_write_ha_state()
-            return
-
-        # Bare turn on (no kwargs)
-        await self._async_cancel_effect_task()
-        # Turn on bulbs. Avoid persisting behavior here; underlying lights keep their own last state.
-        await self.hass.services.async_call(
-            "light",
-            "turn_on",
-            {"entity_id": self.bulb_entities},
-            blocking=False,
-        )
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Turn the light off."""
-        # Cancel any active effect
         await self._async_cancel_effect_task()
-
-        # Turn off power entity only
-        await self.hass.services.async_call(
-            self.power_entity_id.split(".", 1)[0],
-            "turn_off",
-            {"entity_id": self.power_entity_id},
-            blocking=False,
-        )
+        # Power only: the relay opens and the bulbs lose power.
+        await self._call_power("turn_off")
         self.async_write_ha_state()
 
-    async def _run_effect(self, effect_name: str) -> None:
-        """Run an effect."""
-        from .effects import async_run_effect
+    async def async_will_remove_from_hass(self) -> None:
+        await super().async_will_remove_from_hass()
+        await self._async_cancel_effect_task()
 
+    async def _call_power(self, service: str) -> None:
+        power = self.coordinator.power_entity_id
+        await self.hass.services.async_call(
+            power.split(".", 1)[0], service, {"entity_id": power}, blocking=False
+        )
+
+    async def _run_effect(self, effect_name: str) -> None:
         try:
             await async_run_effect(
                 self.hass,
                 effect_name=effect_name,
-                bulb_entity_ids=tuple(self.bulb_entities),
+                bulb_entity_ids=self.coordinator.bulb_entity_ids,
             )
         except asyncio.CancelledError:
             pass
+
+    async def _async_cancel_effect_task(self) -> None:
+        """Cancel an in-flight effect and wait for it to stop."""
+        task = self._effect_task
+        if task is None:
+            return
+        self._effect_task = None
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+        if self._attr_effect is not None:
+            self._attr_effect = None
+            self.async_write_ha_state()
