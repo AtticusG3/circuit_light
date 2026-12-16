@@ -16,29 +16,29 @@
  "Christmas Lights": [
   [
    "sleep",
-   30.0
+   0.5
   ],
   [
    "sleep",
-   30.0
+   0.5
   ],
   [
    "sleep",
-   30.0
+   0.5
   ]
  ],
  "Colour Cycle": [
   [
    "sleep",
-   0.1
+   0.5
   ],
   [
    "sleep",
-   0.1
+   0.5
   ],
   [
    "sleep",
-   0.1
+   0.5
   ]
  ],
  "Colour Wipe": [
@@ -86,15 +86,15 @@
  "Strobe": [
   [
    "sleep",
-   0.1
+   0.5
   ],
   [
    "sleep",
-   0.1
+   0.5
   ],
   [
    "sleep",
-   0.1
+   0.5
   ]
  ],
  "Warm Fade": [

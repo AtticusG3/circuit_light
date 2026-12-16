@@ -67,3 +67,17 @@ async def test_slow_frame_times_out_and_failed_calls_are_logged(
 
     assert "took longer than" in caplog.text
     assert "bulb offline" in caplog.text
+
+
+@pytest.mark.parametrize("name", effects_mod.EFFECT_LIST)
+def test_every_effect_stays_inside_the_rate_limits(name: str) -> None:
+    """At most one frame per MIN_FRAME, so at most two commands a second per bulb
+    and at most one on/off flash a second (the photosensitive limit is 3)."""
+    fn = effects_mod.EFFECTS[name]
+    st = effects_mod.RunState()
+    bulbs = ["light.a", "light.b", "light.c", "light.d"]
+    for _ in range(50):
+        frame = fn(bulbs, st)
+        assert frame.wait >= effects_mod.MIN_FRAME
+        assert len(frame.calls) <= len(bulbs)
+        st.step += 1

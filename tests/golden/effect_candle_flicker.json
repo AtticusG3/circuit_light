@@ -8,7 +8,8 @@
    "color_temp_kelvin": 2347,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -20,12 +21,13 @@
    "color_temp_kelvin": 2252,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.1507
+  0.8358
  ],
  [
   "call",
@@ -36,7 +38,8 @@
    "color_temp_kelvin": 2631,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -48,12 +51,13 @@
    "color_temp_kelvin": 2500,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.0546
+  0.5154
  ],
  [
   "call",
@@ -64,7 +68,8 @@
    "color_temp_kelvin": 2688,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -76,12 +81,13 @@
    "color_temp_kelvin": 2320,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.0723
+  0.5743
  ],
  [
   "call",
@@ -92,7 +98,8 @@
    "color_temp_kelvin": 2544,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -104,12 +111,13 @@
    "color_temp_kelvin": 2304,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.1821
+  0.9402
  ],
  [
   "call",
@@ -120,7 +128,8 @@
    "color_temp_kelvin": 2493,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -132,12 +141,13 @@
    "color_temp_kelvin": 2331,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.1402
+  0.8007
  ],
  [
   "call",
@@ -148,7 +158,8 @@
    "color_temp_kelvin": 2624,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -160,12 +171,13 @@
    "color_temp_kelvin": 2475,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.0595
+  0.5315
  ],
  [
   "call",
@@ -176,7 +188,8 @@
    "color_temp_kelvin": 2450,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -188,12 +201,13 @@
    "color_temp_kelvin": 2475,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.1483
+  0.8277
  ],
  [
   "call",
@@ -204,7 +218,8 @@
    "color_temp_kelvin": 2531,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -216,12 +231,13 @@
    "color_temp_kelvin": 2688,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.0606
+  0.5353
  ],
  [
   "call",
@@ -232,7 +248,8 @@
    "color_temp_kelvin": 2427,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -244,12 +261,13 @@
    "color_temp_kelvin": 2392,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.0581
+  0.5271
  ],
  [
   "call",
@@ -260,7 +278,8 @@
    "color_temp_kelvin": 2247,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -272,12 +291,13 @@
    "color_temp_kelvin": 2267,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.0716
+  0.5721
  ],
  [
   "call",
@@ -288,7 +308,8 @@
    "color_temp_kelvin": 2415,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -300,12 +321,13 @@
    "color_temp_kelvin": 2577,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.1181
+  0.7271
  ],
  [
   "call",
@@ -316,7 +338,8 @@
    "color_temp_kelvin": 2364,
    "entity_id": [
     "light.b1"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
@@ -328,11 +351,12 @@
    "color_temp_kelvin": 2666,
    "entity_id": [
     "light.b3"
-   ]
+   ],
+   "transition": 0.5
   }
  ],
  [
   "sleep",
-  0.0908
+  0.6358
  ]
 ]

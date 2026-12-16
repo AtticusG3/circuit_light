@@ -5,7 +5,6 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
     "light.b3"
    ]
   }
@@ -26,7 +25,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -34,8 +33,7 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
-    "light.b3"
+    "light.b1"
    ]
   }
  ],
@@ -55,7 +53,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -63,7 +61,6 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
     "light.b3"
    ]
   }
@@ -84,7 +81,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -92,8 +89,7 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
-    "light.b3"
+    "light.b1"
    ]
   }
  ],
@@ -113,7 +109,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -121,7 +117,6 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
     "light.b3"
    ]
   }
@@ -142,7 +137,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -150,8 +145,7 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
-    "light.b3"
+    "light.b1"
    ]
   }
  ],
@@ -171,7 +165,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -179,7 +173,6 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
     "light.b3"
    ]
   }
@@ -200,7 +193,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -208,8 +201,7 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
-    "light.b3"
+    "light.b1"
    ]
   }
  ],
@@ -229,7 +221,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -237,7 +229,6 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
     "light.b3"
    ]
   }
@@ -258,7 +249,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -266,8 +257,7 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
-    "light.b3"
+    "light.b1"
    ]
   }
  ],
@@ -287,7 +277,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -295,7 +285,6 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
     "light.b3"
    ]
   }
@@ -316,7 +305,7 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ],
  [
   "call",
@@ -324,8 +313,7 @@
   "turn_off",
   {
    "entity_id": [
-    "light.b1",
-    "light.b3"
+    "light.b1"
    ]
   }
  ],
@@ -345,6 +333,6 @@
  ],
  [
   "sleep",
-  0.3
+  0.5
  ]
 ]

@@ -24,6 +24,13 @@ Call = tuple[str, str, dict[str, Any]]
 
 # Longest one frame's calls may take before the runner moves on.
 CALL_TIMEOUT = 5.0
+# Shortest wait between frames. Each frame is one command per bulb (fewer when
+# bulbs share a colour), so this caps an effect at two commands a second per bulb,
+# which a Zigbee network or home Wi-Fi keeps up with. It also keeps any on/off
+# effect at or under 1 flash a second, well below the 3 a second photosensitive
+# threshold. Effects use the bulbs' own `transition` to look smooth at this rate;
+# Home Assistant drops `transition` for bulbs that do not support it.
+MIN_FRAME = 0.5
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,8 +52,8 @@ class RunState:
 
 FrameFn = Callable[[list[str], RunState], Frame]
 
-# Wait used by effects that pause while no bulb is available.
-IDLE = Frame([], 0.5, advance=False)
+# What every effect does while no bulb is available: wait and check again.
+IDLE = Frame([], MIN_FRAME, advance=False)
 
 
 def _on(entity_id: str, **data: Any) -> Call:
@@ -63,77 +70,72 @@ def _christmas_lights(bulbs: list[str], st: RunState) -> Frame:
     calls = []
     for i, bulb in enumerate(bulbs):
         hue, sat = colours[(i + offset) % len(colours)]
-        calls.append(_on(bulb, hs_color=[float(hue), float(sat)]))
+        calls.append(_on(bulb, hs_color=[float(hue), float(sat)], transition=2))
     return Frame(calls, 30)
 
 
 def _colour_cycle(bulbs: list[str], st: RunState) -> Frame:
-    hue = st.step % 360
-    return Frame([_on(b, hs_color=[float(hue), 100.0]) for b in bulbs], 0.1)
+    # 10 degrees a second, faded: a full lap every 36 s, the same speed as before.
+    hue = (st.step * 10) % 360
+    return Frame([_on(b, hs_color=[float(hue), 100.0], transition=1) for b in bulbs], 1)
 
 
 def _rainbow_chase(bulbs: list[str], st: RunState) -> Frame:
-    if not bulbs:
-        return IDLE
+    # Hues spread across the bulbs, rotating 10 degrees every 0.8 s, faded: a lap
+    # every 29 s, the same speed as before.
     n = len(bulbs)
-    offset = st.step % 360
+    offset = (st.step * 10) % 360
     calls = [
-        _on(b, hs_color=[float(int((i * 360 / n) + offset) % 360), 100.0])
+        _on(b, hs_color=[float(int((i * 360 / n) + offset) % 360), 100.0], transition=0.8)
         for i, b in enumerate(bulbs)
     ]
-    return Frame(calls, 0.08)
+    return Frame(calls, 0.8)
 
 
 def _colour_wipe(bulbs: list[str], st: RunState) -> Frame:
-    if not bulbs:
-        return IDLE
+    # One lit bulb walks along the circuit in bulb order; the colour changes each lap.
+    # The lit bulb is not sent a turn_off first, so it does not blink every frame.
     colours = [0, 120, 240]  # red, green, blue
-    position = st.extra.get("position", 0)
-    colour_index = st.extra.get("colour_index", 0)
-    calls = [_off(b) for b in bulbs]
-    if position < len(bulbs):
-        calls.append(_on(bulbs[position], hs_color=[float(colours[colour_index]), 100.0]))
-    position += 1
-    if position >= len(bulbs):
-        position = 0
-        colour_index = (colour_index + 1) % len(colours)
-    st.extra.update(position=position, colour_index=colour_index)
-    return Frame(calls, 0.3)
+    n = len(bulbs)
+    position = st.step % n
+    colour = colours[(st.step // n) % len(colours)]
+    calls = [_off(b) for i, b in enumerate(bulbs) if i != position]
+    calls.append(_on(bulbs[position], hs_color=[float(colour), 100.0]))
+    return Frame(calls, MIN_FRAME)
 
 
 def _strobe(bulbs: list[str], st: RunState) -> Frame:
+    # One flash a second (was 5). Above 3 a second is the photosensitive range.
     if st.step % 2 == 0:
-        return Frame([_on(b, hs_color=[0, 0], brightness=255) for b in bulbs], 0.1)
-    return Frame([_off(b) for b in bulbs], 0.1)
+        return Frame(
+            [_on(b, hs_color=[0, 0], brightness=255, transition=0) for b in bulbs], MIN_FRAME
+        )
+    return Frame([_off(b) for b in bulbs], MIN_FRAME)
 
 
 def _candle_flicker(bulbs: list[str], st: RunState) -> Frame:
-    if not bulbs:
-        return IDLE
     calls = []
     delay = 0.0
     for bulb in bulbs:
         # Warm white, 370-450 mireds, sent in kelvin.
         kelvin = color_temperature_mired_to_kelvin(random.randint(370, 450))
         brightness = random.randint(100, 255)
-        delay = random.uniform(0.05, 0.2)
-        calls.append(_on(bulb, color_temp_kelvin=kelvin, brightness=brightness))
+        delay = random.uniform(MIN_FRAME, 1.0)
+        calls.append(
+            _on(bulb, color_temp_kelvin=kelvin, brightness=brightness, transition=MIN_FRAME)
+        )
     return Frame(calls, delay)
 
 
 def _police(bulbs: list[str], st: RunState) -> Frame:
-    if not bulbs:
-        return IDLE
     red, blue = [0, 100], [240, 100]
     half = len(bulbs) // 2
     first, second = (red, blue) if st.step % 2 == 0 else (blue, red)
     calls = [_on(b, hs_color=first if i < half else second) for i, b in enumerate(bulbs)]
-    return Frame(calls, 0.15)
+    return Frame(calls, MIN_FRAME)
 
 
 def _warm_fade(bulbs: list[str], st: RunState) -> Frame:
-    if not bulbs:
-        return IDLE
     # Cool white (153 mireds) to warm white (450 mireds) and back, sent in kelvin.
     # 250 K steps with a 2 s fade: about 35 s each way.
     low = color_temperature_mired_to_kelvin(450)
@@ -223,8 +225,9 @@ async def async_run_effect(
         return
     st = RunState()
     while True:
-        frame = frame_fn(_available_bulbs(hass, bulb_entity_ids), st)
+        bulbs = _available_bulbs(hass, bulb_entity_ids)
+        frame = frame_fn(bulbs, st) if bulbs else IDLE
         await _send_frame(hass, frame.calls)
         if frame.advance:
             st.step += 1
-        await asyncio.sleep(frame.wait)
+        await asyncio.sleep(max(frame.wait, MIN_FRAME))

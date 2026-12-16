@@ -10,7 +10,8 @@
    "hs_color": [
     0.0,
     100.0
-   ]
+   ],
+   "transition": 0.8
   }
  ],
  [
@@ -24,300 +25,13 @@
    "hs_color": [
     180.0,
     100.0
-   ]
+   ],
+   "transition": 0.8
   }
  ],
  [
   "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    1.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    181.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    2.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    182.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    3.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    183.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    4.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    184.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    5.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    185.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    6.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    186.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    7.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    187.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    8.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    188.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b1"
-   ],
-   "hs_color": [
-    9.0,
-    100.0
-   ]
-  }
- ],
- [
-  "call",
-  "light",
-  "turn_on",
-  {
-   "entity_id": [
-    "light.b3"
-   ],
-   "hs_color": [
-    189.0,
-    100.0
-   ]
-  }
- ],
- [
-  "sleep",
-  0.08
+  0.8
  ],
  [
   "call",
@@ -330,7 +44,8 @@
    "hs_color": [
     10.0,
     100.0
-   ]
+   ],
+   "transition": 0.8
   }
  ],
  [
@@ -344,12 +59,13 @@
    "hs_color": [
     190.0,
     100.0
-   ]
+   ],
+   "transition": 0.8
   }
  ],
  [
   "sleep",
-  0.08
+  0.8
  ],
  [
   "call",
@@ -360,9 +76,10 @@
     "light.b1"
    ],
    "hs_color": [
-    11.0,
+    20.0,
     100.0
-   ]
+   ],
+   "transition": 0.8
   }
  ],
  [
@@ -374,13 +91,320 @@
     "light.b3"
    ],
    "hs_color": [
-    191.0,
+    200.0,
     100.0
-   ]
+   ],
+   "transition": 0.8
   }
  ],
  [
   "sleep",
-  0.08
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    30.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    210.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    40.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    220.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    50.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    230.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    60.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    240.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    70.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    250.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    80.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    260.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    90.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    270.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    100.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    280.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1"
+   ],
+   "hs_color": [
+    110.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b3"
+   ],
+   "hs_color": [
+    290.0,
+    100.0
+   ],
+   "transition": 0.8
+  }
+ ],
+ [
+  "sleep",
+  0.8
  ]
 ]
