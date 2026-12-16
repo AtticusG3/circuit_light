@@ -1,0 +1,218 @@
+[
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 255,
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    0,
+    0
+   ],
+   "transition": 0
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_off",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 255,
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    0,
+    0
+   ],
+   "transition": 0
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_off",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 255,
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    0,
+    0
+   ],
+   "transition": 0
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_off",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 255,
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    0,
+    0
+   ],
+   "transition": 0
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_off",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 255,
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    0,
+    0
+   ],
+   "transition": 0
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_off",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 255,
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    0,
+    0
+   ],
+   "transition": 0
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ],
+ [
+  "call",
+  "light",
+  "turn_off",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ]
+  }
+ ],
+ [
+  "sleep",
+  0.5
+ ]
+]

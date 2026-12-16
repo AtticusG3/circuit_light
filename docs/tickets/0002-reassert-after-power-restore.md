@@ -4,7 +4,7 @@ Parent: docs/specs/0001-power-restore-reassert.md
 
 [Docs home](../README.md) › Plans
 
-> **Type:** Plan (ticket) · **Audience:** implementers · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+> **Type:** Plan (ticket) · **Audience:** implementers · **Last reviewed:** 2026-12-16 · **Owner:** @kevynwatkins
 
 **What to build:** After a power cut (power entity off or unavailable), the Circuit
 Light remembers what the user last commanded. When the power entity returns to on,
@@ -15,7 +15,13 @@ bulbs receive a turn-off instead of being left at hardware-default on.
 
 **Blocked by:** 0001 (one snapshot builder).
 
-**Status:** ready-for-agent
+**Status:** shelved
+
+> [!NOTE]
+> **Shelved 2026-12-16.** Written by an unattended planning run that assumed
+> flash-back-on was the top complaint. Kevyn has not seen it on his circuits, and
+> re-sending "off" after the relay closes would leave the Circuit Light showing on
+> while the room is dark. Kept for the record; not planned.
 
 ## Acceptance criteria
 

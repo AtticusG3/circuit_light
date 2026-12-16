@@ -1,7 +1,6 @@
-from __future__ import annotations
+"""Circuit Light: one virtual light over a power entity (relay) and its bulbs."""
 
-from dataclasses import dataclass
-from typing import Any
+from __future__ import annotations
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -11,91 +10,86 @@ from .const import (
     CONF_BULB_ENTITIES,
     CONF_HIDE_CHILD_ENTITIES,
     CONF_POWER_ENTITY,
-    DATA_KEY,
+    DOMAIN,
     PLATFORMS,
 )
 from .coordinator import CircuitLightCoordinator
 
-
-@dataclass(slots=True)
-class CircuitLightEntryData:
-    coordinator: CircuitLightCoordinator
+type CircuitLightConfigEntry = ConfigEntry[CircuitLightCoordinator]
 
 
 def _child_entity_ids(entry: ConfigEntry) -> list[str]:
-    power_entity_id = entry.data.get(CONF_POWER_ENTITY)
-    bulb_entity_ids = entry.data.get(CONF_BULB_ENTITIES, [])
-    out: list[str] = []
-    if isinstance(power_entity_id, str) and power_entity_id:
-        out.append(power_entity_id)
-    if isinstance(bulb_entity_ids, list):
-        out.extend([e for e in bulb_entity_ids if isinstance(e, str) and e])
-    return out
+    return [entry.data[CONF_POWER_ENTITY], *entry.data[CONF_BULB_ENTITIES]]
 
 
 def _should_hide_children(entry: ConfigEntry) -> bool:
-    # Default True to preserve the integration’s original behavior.
     return bool(entry.options.get(CONF_HIDE_CHILD_ENTITIES, True))
 
 
-def _apply_child_hidden_state(hass: HomeAssistant, entry: ConfigEntry, *, hide: bool) -> None:
-    entity_reg = er.async_get(hass)
+# hidden_by only says "an integration", not which one, so each entity this entry
+# hides is also tagged with the entry's ID in its registry options. Only tagged
+# entities are ever unhidden.
+_HID_KEY = "hidden_by_entry"
+
+
+def _hid_it(reg_entry: er.RegistryEntry, entry: ConfigEntry) -> bool:
+    ours = reg_entry.options.get(DOMAIN)
+    return ours is not None and ours.get(_HID_KEY) == entry.entry_id
+
+
+def _hide_children(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    reg = er.async_get(hass)
     for ent_id in _child_entity_ids(entry):
-        reg_entry = entity_reg.async_get(ent_id)
-        if reg_entry is None:
+        reg_entry = reg.async_get(ent_id)
+        if reg_entry is None or (reg_entry.hidden_by is not None and not _hid_it(reg_entry, entry)):
+            continue  # missing, or already hidden by the user or someone else
+        reg.async_update_entity(ent_id, hidden_by=er.RegistryEntryHider.INTEGRATION)
+        reg.async_update_entity_options(ent_id, DOMAIN, {_HID_KEY: entry.entry_id})
+
+
+def release_children(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Unhide the children this entry hid, and only those.
+
+    Call before changing which entities the entry points at, so the old ones are
+    not left hidden with nothing to unhide them.
+    """
+    reg = er.async_get(hass)
+    for ent_id in _child_entity_ids(entry):
+        reg_entry = reg.async_get(ent_id)
+        if reg_entry is None or not _hid_it(reg_entry, entry):
             continue
-
-        if hide:
-            if reg_entry.hidden_by != er.RegistryEntryHider.INTEGRATION:
-                entity_reg.async_update_entity(
-                    ent_id, hidden_by=er.RegistryEntryHider.INTEGRATION
-                )
-        else:
-            # Only unhide if we were the ones hiding it.
-            if reg_entry.hidden_by == er.RegistryEntryHider.INTEGRATION:
-                entity_reg.async_update_entity(ent_id, hidden_by=None)
+        reg.async_update_entity_options(ent_id, DOMAIN, None)
+        if reg_entry.hidden_by == er.RegistryEntryHider.INTEGRATION:
+            reg.async_update_entity(ent_id, hidden_by=None)
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Set up Circuit Light from a config entry."""
-    coordinator = CircuitLightCoordinator(hass, entry=entry, entry_data=entry.data)
-    await coordinator.async_config_entry_first_refresh()
-    hass.data.setdefault(DATA_KEY, {})[entry.entry_id] = CircuitLightEntryData(
-        coordinator=coordinator
-    )
-
-    # Forward setup to the light platform
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-
-    if _should_hide_children(entry):
-        _apply_child_hidden_state(hass, entry, hide=True)
-
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """1.1 -> 1.2: tag the children older versions hid, so they can be released."""
+    if entry.version == 1 and entry.minor_version < 2:
+        if _should_hide_children(entry):
+            reg = er.async_get(hass)
+            for ent_id in _child_entity_ids(entry):
+                reg_entry = reg.async_get(ent_id)
+                if reg_entry is not None and reg_entry.hidden_by == er.RegistryEntryHider.INTEGRATION:
+                    reg.async_update_entity_options(ent_id, DOMAIN, {_HID_KEY: entry.entry_id})
+        hass.config_entries.async_update_entry(entry, minor_version=2)
     return True
 
 
-async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload a config entry."""
-    await hass.config_entries.async_reload(entry.entry_id)
+async def async_setup_entry(hass: HomeAssistant, entry: CircuitLightConfigEntry) -> bool:
+    coordinator = CircuitLightCoordinator(hass, entry)
+    await coordinator.async_config_entry_first_refresh()
+    entry.runtime_data = coordinator
+
+    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    if _should_hide_children(entry):
+        _hide_children(hass, entry)
+    return True
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    """Unload a config entry."""
-    # Unload platforms
-    unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
-
-    if unload_ok:
-        entry_data: CircuitLightEntryData | None = hass.data.get(DATA_KEY, {}).pop(
-            entry.entry_id, None
-        )
-        if entry_data is not None:
-            await entry_data.coordinator.async_shutdown()
-
-        if _should_hide_children(entry):
-            _apply_child_hidden_state(hass, entry, hide=False)
-
-    return unload_ok
-
-
-async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
-    """Set up the Circuit Light component."""
+async def async_unload_entry(hass: HomeAssistant, entry: CircuitLightConfigEntry) -> bool:
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    release_children(hass, entry)
     return True

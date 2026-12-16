@@ -1,0 +1,114 @@
+{
+ "Candle Flicker": [
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ]
+ ],
+ "Christmas Lights": [
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ]
+ ],
+ "Colour Cycle": [
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ]
+ ],
+ "Colour Wipe": [
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ]
+ ],
+ "Police": [
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ]
+ ],
+ "Rainbow Chase": [
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ]
+ ],
+ "Strobe": [
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ]
+ ],
+ "Warm Fade": [
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ],
+  [
+   "sleep",
+   0.5
+  ]
+ ]
+}

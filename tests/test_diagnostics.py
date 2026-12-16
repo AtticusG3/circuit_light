@@ -7,7 +7,6 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.circuit_light.const import (
     CONF_BULB_ENTITIES,
     CONF_POWER_ENTITY,
-    DATA_KEY,
 )
 from custom_components.circuit_light.diagnostics import async_get_config_entry_diagnostics
 
@@ -73,7 +72,6 @@ async def test_diagnostics_reports_entity_registry_and_coordinator(
         "light.bulb_2": True,
     }
 
-    runtime = hass.data[DATA_KEY][entry.entry_id]
-    assert diag["coordinator"]["last_update_success"] == runtime.coordinator.last_update_success
+    assert diag["coordinator"]["last_update_success"] == entry.runtime_data.last_update_success
     assert diag["coordinator"]["data"] is not None
 

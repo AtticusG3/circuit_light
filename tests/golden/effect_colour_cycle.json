@@ -1,0 +1,242 @@
+[
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    0.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    10.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    20.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    30.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    40.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    50.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    60.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    70.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    80.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    90.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    100.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": [
+    "light.b1",
+    "light.b3"
+   ],
+   "hs_color": [
+    110.0,
+    100.0
+   ],
+   "transition": 1
+  }
+ ],
+ [
+  "sleep",
+  1.0
+ ]
+]

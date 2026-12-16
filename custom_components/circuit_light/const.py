@@ -1,3 +1,5 @@
+"""Constants for Circuit Light."""
+
 from homeassistant.const import Platform
 
 DOMAIN = "circuit_light"
@@ -7,8 +9,6 @@ CONF_NAME = "name"
 CONF_POWER_ENTITY = "power_entity"
 CONF_BULB_ENTITIES = "bulb_entities"
 CONF_HIDE_CHILD_ENTITIES = "hide_child_entities"
-
-DATA_KEY = DOMAIN
 
 # Light attribute keys (avoid importing removed constants from HA internals).
 # Home Assistant has been migrating color temperature from mireds ("color_temp")

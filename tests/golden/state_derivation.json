@@ -1,0 +1,401 @@
+[
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": "rgb",
+   "color_temp_kelvin": null,
+   "effect": "off",
+   "hs_color": null,
+   "max_color_temp_kelvin": 6000,
+   "min_color_temp_kelvin": 2000,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "color_temp",
+    "hs",
+    "rgb"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "on"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": "rgb",
+   "color_temp_kelvin": null,
+   "effect": "off",
+   "hs_color": null,
+   "max_color_temp_kelvin": 6000,
+   "min_color_temp_kelvin": 2000,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "color_temp",
+    "hs",
+    "rgb"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "on"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": "brightness",
+   "color_temp_kelvin": null,
+   "effect": "off",
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "brightness"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "on"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "onoff"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "unavailable"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "brightness"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "off"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "rgb"
+   ],
+   "supported_features": 36,
+   "xy_color": null
+  },
+  "state": "unavailable"
+ },
+ {
+  "attrs": {
+   "brightness": 200,
+   "color_mode": "hs",
+   "color_temp_kelvin": null,
+   "effect": "off",
+   "hs_color": [
+    300.5,
+    99.0
+   ],
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": [
+    255,
+    3,
+    253
+   ],
+   "supported_color_modes": [
+    "hs",
+    "rgb"
+   ],
+   "supported_features": 36,
+   "xy_color": [
+    0.388,
+    0.156
+   ]
+  },
+  "state": "on"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": 6535,
+   "min_color_temp_kelvin": 2700,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "color_temp",
+    "hs"
+   ],
+   "supported_features": 44,
+   "xy_color": null
+  },
+  "state": "unavailable"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "onoff"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "off"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": "hs",
+   "color_temp_kelvin": null,
+   "effect": "off",
+   "hs_color": [
+    10.0,
+    20.0
+   ],
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": [
+    255,
+    212,
+    204
+   ],
+   "supported_color_modes": [
+    "hs"
+   ],
+   "supported_features": 44,
+   "xy_color": [
+    0.382,
+    0.333
+   ]
+  },
+  "state": "on"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "brightness"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "off"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "brightness"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "unavailable"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "onoff"
+   ],
+   "supported_features": 44,
+   "xy_color": null
+  },
+  "state": "unavailable"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": 6500,
+   "min_color_temp_kelvin": 2700,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "color_temp",
+    "hs"
+   ],
+   "supported_features": 44,
+   "xy_color": null
+  },
+  "state": "off"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": 6500,
+   "min_color_temp_kelvin": 2000,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "color_temp",
+    "hs"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "off"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": "color_temp",
+   "color_temp_kelvin": 4601,
+   "effect": "off",
+   "hs_color": [
+    26.749,
+    24.951
+   ],
+   "max_color_temp_kelvin": 6500,
+   "min_color_temp_kelvin": 2000,
+   "rgb_color": [
+    255,
+    220,
+    191
+   ],
+   "supported_color_modes": [
+    "color_temp",
+    "hs"
+   ],
+   "supported_features": 4,
+   "xy_color": [
+    0.388,
+    0.356
+   ]
+  },
+  "state": "on"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "brightness"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "off"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "rgb"
+   ],
+   "supported_features": 44,
+   "xy_color": null
+  },
+  "state": "off"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "hs"
+   ],
+   "supported_features": 36,
+   "xy_color": null
+  },
+  "state": "off"
+ },
+ {
+  "attrs": {
+   "brightness": null,
+   "color_mode": null,
+   "color_temp_kelvin": null,
+   "effect": null,
+   "hs_color": null,
+   "max_color_temp_kelvin": null,
+   "min_color_temp_kelvin": null,
+   "rgb_color": null,
+   "supported_color_modes": [
+    "hs"
+   ],
+   "supported_features": 4,
+   "xy_color": null
+  },
+  "state": "off"
+ }
+]

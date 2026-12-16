@@ -1,14 +1,12 @@
 from __future__ import annotations
 
 import asyncio
-
-import pytest
 from typing import Any
 
+import pytest
+from homeassistant.components.light import EFFECT_OFF
 from homeassistant.core import HomeAssistant, ServiceRegistry
 from homeassistant.helpers import entity_registry as er
-
-from homeassistant.components.light import EFFECT_OFF
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 

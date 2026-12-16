@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Home Assistant 2026.x needs Python 3.14. actions/setup-python cannot
+      # fetch 3.14 on the Gitea runner images, so uv installs it instead.
+      - name: Install uv and Python 3.14
+        run: |
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install
+        run: |
+          uv venv --python 3.14 .venv
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          uv pip install --python .venv -r requirements-dev.txt
+
+      - name: Lint
+        run: python -m ruff check custom_components tests
+
+      - name: Type check
+        run: python -m mypy --config-file mypy.ini custom_components/circuit_light
+
+      - name: Tests with coverage
+        run: >-
+          python -m pytest -q
+          --cov=custom_components/circuit_light
+          --cov-report=term-missing:skip-covered
+          --cov-fail-under=95

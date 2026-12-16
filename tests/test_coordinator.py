@@ -3,15 +3,11 @@ from __future__ import annotations
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.circuit_light.const import DATA_KEY, DOMAIN
-
 
 async def test_coordinator_updates_on_state_change(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
-    entry_id = setup_integration.entry_id
-    entry_data = hass.data[DATA_KEY][entry_id]
-    coordinator = entry_data.coordinator
+    coordinator = setup_integration.runtime_data
 
     assert coordinator.data is not None
     assert coordinator.data.power_entity_id == "switch.relay"

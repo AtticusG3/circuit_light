@@ -1,8 +1,11 @@
 name: HACS Validate
 
+# HACS validates the GitHub copy, which only changes when the githinge sync
+# fast-forwards it from Gitea master. Checking it on every push or PR would test
+# a different commit from the one under review, so it runs daily and on demand.
 on:
-  push:
-  pull_request:
+  schedule:
+    - cron: "17 20 * * *"
   workflow_dispatch:
 
 permissions:
@@ -10,16 +13,14 @@ permissions:
 
 jobs:
   validate-hacs:
-    # Advisory only: hacs/action authenticates against api.github.com with the
-    # workflow token, which is not a GitHub token on this Gitea forge, so it
-    # can never be authoritative here without a GitHub token secret.
-    continue-on-error: true
     runs-on: "ubuntu-latest"
     steps:
       - name: HACS validation
         uses: "hacs/action@main"
-        # Gitea reports the per-job commit status from the job conclusion, so
-        # the tolerance must sit on the step for the status context to go green.
-        continue-on-error: true
         with:
           category: "integration"
+          # HACS validates the GitHub copy (HACS installs from GitHub only). On
+          # this Gitea forge the workflow token is not a GitHub token, so the
+          # check needs a real one: Gitea secret HACS_GITHUB_TOKEN.
+          repository: "AtticusG3/circuit_light"
+          github_token: ${{ secrets.HACS_GITHUB_TOKEN }}

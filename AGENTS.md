@@ -1,6 +1,6 @@
 # circuit_light
 
-> **Type:** Agent rules · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+> **Type:** Agent rules · **Last reviewed:** 2026-12-16 · **Owner:** @kevynwatkins
 
 ## Project in one paragraph
 
@@ -10,8 +10,11 @@ Circuit Light is a Home Assistant custom integration: one virtual `light` entity
 
 | Task | Command | Notes |
 |---|---|---|
-| Test | `python3 -m pytest` | Must pass before you push |
-| Type check | `mypy custom_components/circuit_light` | Config in `mypy.ini` |
+| Install | `uv venv --python 3.14 .venv && uv pip install --python .venv -r requirements-dev.txt` | Home Assistant 2026.x needs Python 3.14 |
+| Lint | `ruff check custom_components tests` | Config in `ruff.toml` |
+| Type check | `mypy --config-file mypy.ini custom_components/circuit_light` | |
+| Test | `python -m pytest --cov=custom_components/circuit_light --cov-fail-under=95` | CI fails under 95% coverage |
+| Regenerate golden files | `CIRCUIT_LIGHT_REGEN=1 python -m pytest tests/test_characterisation*.py` | Only in a commit that changes behaviour on purpose; the golden diff goes in the same commit |
 | Docs lint | `python3 <skills>/kevyn-docs-standard/scripts/docs_lint.py . --skip .cursor --skip .agents --skip .claude` | 0 errors before push |
 
 ## Agent skills

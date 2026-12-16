@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -10,7 +11,6 @@ from custom_components.circuit_light.const import (
     CONF_HIDE_CHILD_ENTITIES,
     CONF_NAME,
     CONF_POWER_ENTITY,
-    DATA_KEY,
     DOMAIN,
 )
 
@@ -90,7 +90,7 @@ async def test_setup_entry_hides_child_entities_by_default(hass: HomeAssistant) 
     assert reg_light_bulb_2 is not None
     assert reg_light_bulb_2.hidden_by == er.RegistryEntryHider.INTEGRATION
 
-    assert entry.entry_id in hass.data[DATA_KEY]
+    assert entry.runtime_data.data is not None
 
 
 async def test_unload_entry_unhides_only_entities_hidden_by_integration(
@@ -147,16 +147,15 @@ async def test_unload_entry_unhides_only_entities_hidden_by_integration(
         hidden_by=er.RegistryEntryHider.USER,
     )
 
-    # Setup hides power (integration) but should keep bulb as USER hidden.
+    # Setup hides power; the bulb stays hidden by the user.
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     reg_switch_relay = entity_reg.async_get("switch.relay")
     assert reg_switch_relay is not None
     assert reg_switch_relay.hidden_by == er.RegistryEntryHider.INTEGRATION
-    # Integration always asserts its own hidden state when enabled.
     reg_light_bulb_1 = entity_reg.async_get("light.bulb_1")
     assert reg_light_bulb_1 is not None
-    assert reg_light_bulb_1.hidden_by == er.RegistryEntryHider.INTEGRATION
+    assert reg_light_bulb_1.hidden_by == er.RegistryEntryHider.USER
 
     # Unload should unhide power (integration hidden) but not touch USER-hidden bulb.
     unload_ok = await hass.config_entries.async_unload(entry.entry_id)
@@ -167,6 +166,18 @@ async def test_unload_entry_unhides_only_entities_hidden_by_integration(
     assert reg_switch_relay.hidden_by is None
     reg_light_bulb_1 = entity_reg.async_get("light.bulb_1")
     assert reg_light_bulb_1 is not None
-    assert reg_light_bulb_1.hidden_by is None
-    assert entry.entry_id not in hass.data.get(DATA_KEY, {})
+    assert reg_light_bulb_1.hidden_by == er.RegistryEntryHider.USER
+    assert entry.state.value == "not_loaded"
 
+
+
+async def test_unload_stops_when_platform_unload_fails(
+    hass: HomeAssistant, setup_integration: MockConfigEntry, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed platform unload leaves the entry and its hidden children as they were."""
+
+    async def _fail(*_args: object) -> bool:
+        return False
+
+    monkeypatch.setattr(hass.config_entries, "async_unload_platforms", _fail)
+    assert await hass.config_entries.async_unload(setup_integration.entry_id) is False

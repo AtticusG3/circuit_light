@@ -3,7 +3,6 @@ from __future__ import annotations
 import asyncio
 
 import pytest
-
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -14,7 +13,7 @@ async def test_light_properties_delegate_to_snapshot_helpers(
     hass: HomeAssistant, setup_integration: MockConfigEntry
 ) -> None:
     entry = setup_integration
-    coordinator = hass.data["circuit_light"][entry.entry_id].coordinator
+    coordinator = entry.runtime_data
 
     # Add richer attributes to the underlying bulbs so properties have data.
     hass.states.async_set(
@@ -50,7 +49,7 @@ async def test_cancel_effect_task_handles_cancelled_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entry = setup_integration
-    coordinator = hass.data["circuit_light"][entry.entry_id].coordinator
+    coordinator = entry.runtime_data
     ent = CircuitLight(entry, coordinator)
 
     async def _never() -> None:

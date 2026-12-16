@@ -2,11 +2,11 @@
 
 # Architecture
 
-> **Type:** Explanation · **Audience:** developers · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+> **Type:** Explanation · **Audience:** developers · **Last reviewed:** 2026-12-16 · **Owner:** @kevynwatkins
 
 ## System layout
 
-One config entry creates one coordinator and one `light` entity. The entity never talks to the bulbs or the power entity directly for state: it reads a snapshot that the coordinator keeps fresh.
+One config entry creates one coordinator, stored on the entry as typed `runtime_data`, and one `light` entity. The entity never talks to the bulbs or the power entity directly for state: it reads a snapshot that the coordinator keeps fresh.
 
 ```mermaid
 flowchart LR
@@ -51,32 +51,43 @@ flowchart TD
 
 ## Derived state
 
-`is_on`, `available` and every attribute (brightness, colour, effect support) come from `CircuitLightSnapshot`, which the coordinator rebuilds whenever the power entity or a bulb changes state. Nothing is polled: the coordinator subscribes with `async_track_state_change_event` and pushes updates. Availability is the power entity existing and not being `unavailable`; a missing or unavailable power entity makes the Circuit Light unavailable too.
+`is_on`, `available` and every attribute (brightness, colour, effect support) come from `CircuitLightSnapshot`, which the coordinator builds in one place (`_build_snapshot`) at setup and again whenever the power entity or a bulb changes state. Nothing is polled: the coordinator subscribes with `async_track_state_change_event` and pushes updates. Availability is the power entity existing and not being `unavailable`; a missing or unavailable power entity makes the Circuit Light unavailable too.
 
 ## Effects
 
-An effect is a background task in `effects.py` that loops service calls to the bulbs. The entity reports the running effect and, while one runs, a restrictive `color_mode` so the UI does not offer adjustments the effect would overwrite. Turning off, picking a new effect, or sending an adjustment cancels the running task first.
+An effect is a background task. Each effect in `effects.py` is a small frame function in the `EFFECTS` table: given the live bulbs it returns one frame (the service calls and the wait before the next frame). One runner loops every effect:
 
-## Command model and the planned re-assert
+| Rule | Why |
+|---|---|
+| Send a frame, wait for the calls to land (5 s timeout), then sleep | Fire-and-forget calls piled up on a busy Zigbee or Wi-Fi network, so bulbs drifted apart and kept animating up to 30 s after turn off. |
+| Bulbs that get the same command share one call | They change together instead of one after another. |
+| No frame shorter than 0.5 s (`MIN_FRAME`) | Caps traffic at about 2 commands a second per bulb, and any on/off effect at 1 flash a second, well under the 3 a second photosensitive limit. |
+| Effects use the bulbs' own `transition` | Colours still glide at that frame rate. Home Assistant drops `transition` for bulbs without it. |
+| While no bulb is available, wait 0.5 s and check again | One rule for every effect. |
 
-[ADR 0001](adr/0001-command-model-and-derived-state.md) records the decision: commands go out as service calls, state stays derived, and after a power restore the coordinator will re-assert the last command to the bulbs. The re-assert itself is **not built yet**: it is specced in [spec 0001](specs/0001-power-restore-reassert.md) and ticketed as 0002 and 0003. Today a power restore leaves the bulbs at whatever their hardware kept.
+The entity reports the running effect and, while one runs, a restrictive `color_mode` so the UI does not offer adjustments the effect would overwrite. Turning off, picking a new effect, or sending an adjustment cancels the running task first.
+
+## Command model
+
+[ADR 0001](adr/0001-command-model-and-derived-state.md) records the decision: commands go out as service calls and state stays derived from the power entity. Its re-assert part was shelved on 2026-12-16 (see [spec 0001](specs/0001-power-restore-reassert.md)), so a power restore leaves the bulbs at whatever their hardware kept. Turning on from off may lose brightness or colour while the bulbs boot; [ticket 0004](tickets/0004-wait-for-bulbs-after-power-on.md) covers confirming and fixing that.
 
 ## Setup and options flow
 
-`config_flow.py` validates the entities through `api.py`, uses the power entity ID as the unique ID, and supports reauth. The setup flow rejects a power entity already used by another entry (it ends with `already_configured`). The options flow revalidates that the entities exist and edits the same fields plus `hide_child_entities`, then reloads the entry; it does not check whether another entry already uses the new power entity, and the unique ID stays the power entity picked at setup.
+`config_flow.py` checks that the picked entities exist and uses the power entity ID as the unique ID. The setup flow rejects a power entity already used by another entry (it ends with `already_configured`). The options flow checks the entities again and edits the same fields plus `hide_child_entities`. On save it unhides the old children, saves data and options together, then reloads, which hides the new set if hiding is on; it does not check whether another entry already uses the new power entity, and the unique ID stays the power entity picked at setup.
 
 ## See also
 
 - [Getting started](getting-started.md): install and set up your first Circuit Light.
 - [Config reference](reference/config.md): every key, type and default.
 - [ADR 0001](adr/0001-command-model-and-derived-state.md): why commands and state are split this way.
-- [Spec 0001](specs/0001-power-restore-reassert.md): the planned power-restore re-assert.
+- [Ticket 0004](tickets/0004-wait-for-bulbs-after-power-on.md): the open question about commands sent while bulbs boot.
 
 ## Linked from
 
 <!-- backlinks:start -->
 - [0001: Command model: command power and bulbs, derive state from the power entity](adr/0001-command-model-and-derived-state.md)
 - [0001: One snapshot builder in the coordinator](tickets/0001-single-snapshot-builder.md)
+- [0004: Wait for the bulbs after closing the relay](tickets/0004-wait-for-bulbs-after-power-on.md)
 - [Changelog](../CHANGELOG.md)
 - [Circuit Light (Home Assistant Integration)](../README.md)
 - [Circuit Light docs](README.md)

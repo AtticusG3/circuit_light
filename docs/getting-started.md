@@ -2,7 +2,7 @@
 
 # Getting started
 
-> **Type:** Tutorial · **Audience:** new users · **Last reviewed:** 2026-11-22 · **Owner:** @kevynwatkins
+> **Type:** Tutorial · **Audience:** new users · **Last reviewed:** 2026-12-16 · **Owner:** @kevynwatkins
 
 This walks you from nothing to a working Circuit Light in one sitting. You need a Home Assistant instance with at least one relay or smart switch and one or more bulb lights on that circuit.
 
@@ -28,7 +28,9 @@ flowchart TD
 
 ## 1. Install
 
-**With HACS:** open HACS, go to the ⋮ menu, choose Custom repositories, add this repository as an Integration, install Circuit Light, then restart Home Assistant.
+You need Home Assistant 2026.9 or later.
+
+**With HACS:** open HACS, go to the ⋮ menu, choose Custom repositories, add `https://github.com/AtticusG3/circuit_light` as an Integration (HACS installs from GitHub only), install Circuit Light, then restart Home Assistant.
 
 **Manual:** copy `custom_components/circuit_light/` into your Home Assistant `config/custom_components/` directory, then restart Home Assistant.
 
@@ -57,6 +59,8 @@ If the power entity is already used by another Circuit Light, the setup flow end
 1. Open the Circuit Light's more-info panel.
 2. Pick an effect such as Christmas Lights or Rainbow Chase.
 3. Send any adjustment (brightness, colour, temperature), another effect, or a turn-off to stop the animation.
+
+Effects step at most twice a second and fade between steps, so Zigbee and Wi-Fi bulbs keep up. Strobe flashes once a second.
 
 ## 5. Where to next
 
