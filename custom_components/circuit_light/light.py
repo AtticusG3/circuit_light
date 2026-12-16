@@ -205,14 +205,11 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
         )
 
     async def _run_effect(self, effect_name: str) -> None:
-        try:
-            await async_run_effect(
-                self.hass,
-                effect_name=effect_name,
-                bulb_entity_ids=self.coordinator.bulb_entity_ids,
-            )
-        except asyncio.CancelledError:
-            pass
+        await async_run_effect(
+            self.hass,
+            effect_name=effect_name,
+            bulb_entity_ids=self.coordinator.bulb_entity_ids,
+        )
 
     async def _async_cancel_effect_task(self) -> None:
         """Cancel an in-flight effect and wait for it to stop."""
@@ -221,10 +218,9 @@ class CircuitLight(CoordinatorEntity[CircuitLightCoordinator], LightEntity):
             return
         self._effect_task = None
         task.cancel()
-        try:
-            await task
-        except asyncio.CancelledError:
-            pass
+        # asyncio.wait never raises the task's own CancelledError, so only a cancel
+        # aimed at this caller propagates out of here.
+        await asyncio.wait({task})
         if self._attr_effect is not None:
             self._attr_effect = None
             self.async_write_ha_state()
