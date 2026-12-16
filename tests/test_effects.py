@@ -26,13 +26,19 @@ def test_effect_list_matches_effect_table() -> None:
     assert len(effects_mod.EFFECT_LIST) == 8
 
 
-def test_warm_fade_turns_round_at_both_ends() -> None:
-    st = effects_mod.RunState(extra={"kelvin": 2250, "rising": False})
-    effects_mod._warm_fade(["light.a"], st)
-    assert st.extra == {"kelvin": 2200, "rising": True}
-    st = effects_mod.RunState(extra={"kelvin": 6500, "rising": True})
-    effects_mod._warm_fade(["light.a"], st)
-    assert st.extra == {"kelvin": 6550, "rising": False}
+def test_warm_fade_sweeps_both_ways_in_about_35_seconds() -> None:
+    """Clamps at both ends, turns round, and takes 15-20 frames of 2 s each way."""
+    st = effects_mod.RunState()
+    seen: list[int] = []
+    for _ in range(60):
+        frame = effects_mod._warm_fade(["light.a"], st)
+        seen.append(frame.calls[0][2]["color_temp_kelvin"])
+        assert frame.wait == 2
+    low, high = min(seen), max(seen)
+    assert (low, high) == (2222, 6535)
+    first_low = seen.index(low)
+    assert 15 <= first_low <= 20
+    assert seen[first_low + 1] > low
 
 
 async def test_slow_frame_times_out_and_failed_calls_are_logged(

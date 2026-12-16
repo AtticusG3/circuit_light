@@ -134,22 +134,20 @@ def _police(bulbs: list[str], st: RunState) -> Frame:
 def _warm_fade(bulbs: list[str], st: RunState) -> Frame:
     if not bulbs:
         return IDLE
-    # Cool white (153 mireds) to warm white (450 mireds), sent in kelvin.
+    # Cool white (153 mireds) to warm white (450 mireds) and back, sent in kelvin.
+    # 250 K steps with a 2 s fade: about 35 s each way.
     low = color_temperature_mired_to_kelvin(450)
     high = color_temperature_mired_to_kelvin(153)
     kelvin = st.extra.get("kelvin", high)
-    rising = st.extra.get("rising", True)
-    calls = [_on(b, color_temp_kelvin=kelvin) for b in bulbs]
-    if rising:
-        kelvin += 50
-        if kelvin >= high:
-            rising = False
-    else:
-        kelvin -= 50
-        if kelvin <= low:
-            rising = True
+    rising = st.extra.get("rising", False)
+    calls = [_on(b, color_temp_kelvin=kelvin, transition=2) for b in bulbs]
+    kelvin += 250 if rising else -250
+    if kelvin >= high:
+        kelvin, rising = high, False
+    elif kelvin <= low:
+        kelvin, rising = low, True
     st.extra.update(kelvin=kelvin, rising=rising)
-    return Frame(calls, 40)
+    return Frame(calls, 2)
 
 
 EFFECTS: dict[str, FrameFn] = {
