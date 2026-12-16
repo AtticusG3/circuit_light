@@ -1,0 +1,338 @@
+[
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    0.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    60.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    60.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    50.0,
+    80.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    50.0,
+    80.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    0.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    0.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    60.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    60.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    50.0,
+    80.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    50.0,
+    80.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    0.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    0.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    60.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    60.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    50.0,
+    80.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    50.0,
+    80.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b1",
+   "hs_color": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "entity_id": "light.b3",
+   "hs_color": [
+    0.0,
+    100.0
+   ]
+  }
+ ],
+ [
+  "sleep",
+  30.0
+ ]
+]

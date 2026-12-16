@@ -1,0 +1,22 @@
+[
+ [
+  "switch",
+  "turn_on",
+  {
+   "entity_id": "switch.relay"
+  },
+  false
+ ],
+ [
+  "light",
+  "turn_on",
+  {
+   "brightness": 128,
+   "entity_id": [
+    "light.bulb_1",
+    "light.bulb_2"
+   ]
+  },
+  false
+ ]
+]

@@ -1,0 +1,290 @@
+[
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 129,
+   "color_temp_kelvin": 2347,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 108,
+   "color_temp_kelvin": 2252,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.1507
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 125,
+   "color_temp_kelvin": 2631,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 104,
+   "color_temp_kelvin": 2500,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.0546
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 188,
+   "color_temp_kelvin": 2688,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 218,
+   "color_temp_kelvin": 2320,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.0723
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 129,
+   "color_temp_kelvin": 2544,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 224,
+   "color_temp_kelvin": 2304,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.1821
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 116,
+   "color_temp_kelvin": 2493,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 117,
+   "color_temp_kelvin": 2331,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.1402
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 231,
+   "color_temp_kelvin": 2624,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 242,
+   "color_temp_kelvin": 2475,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.0595
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 223,
+   "color_temp_kelvin": 2450,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 163,
+   "color_temp_kelvin": 2475,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.1483
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 216,
+   "color_temp_kelvin": 2531,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 230,
+   "color_temp_kelvin": 2688,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.0606
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 136,
+   "color_temp_kelvin": 2427,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 142,
+   "color_temp_kelvin": 2392,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.0581
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 227,
+   "color_temp_kelvin": 2247,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 155,
+   "color_temp_kelvin": 2267,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.0716
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 128,
+   "color_temp_kelvin": 2415,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 178,
+   "color_temp_kelvin": 2577,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.1181
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 170,
+   "color_temp_kelvin": 2364,
+   "entity_id": "light.b1"
+  }
+ ],
+ [
+  "call",
+  "light",
+  "turn_on",
+  {
+   "brightness": 145,
+   "color_temp_kelvin": 2666,
+   "entity_id": "light.b3"
+  }
+ ],
+ [
+  "sleep",
+  0.0908
+ ]
+]

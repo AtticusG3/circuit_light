@@ -1,0 +1,66 @@
+{
+ "after_save": {
+  "data": {
+   "bulb_entities": [
+    "light.bulb_1",
+    "light.bulb_2"
+   ],
+   "name": "Circuit Light",
+   "power_entity": "switch.relay"
+  },
+  "hidden_by": {
+   "light.bulb_1": "integration",
+   "light.bulb_2": "integration",
+   "light.bulb_3": null,
+   "switch.relay": "integration",
+   "switch.relay_2": null
+  },
+  "options": {
+   "hide_child_entities": false
+  },
+  "state": "ConfigEntryState.LOADED",
+  "title": "Circuit Light"
+ },
+ "after_unload": {
+  "data": {
+   "bulb_entities": [
+    "light.bulb_1",
+    "light.bulb_2"
+   ],
+   "name": "Circuit Light",
+   "power_entity": "switch.relay"
+  },
+  "hidden_by": {
+   "light.bulb_1": "integration",
+   "light.bulb_2": "integration",
+   "light.bulb_3": null,
+   "switch.relay": "integration",
+   "switch.relay_2": null
+  },
+  "options": {
+   "hide_child_entities": false
+  },
+  "state": "ConfigEntryState.NOT_LOADED",
+  "title": "Circuit Light"
+ },
+ "before": {
+  "data": {
+   "bulb_entities": [
+    "light.bulb_1",
+    "light.bulb_2"
+   ],
+   "name": "Circuit Light",
+   "power_entity": "switch.relay"
+  },
+  "hidden_by": {
+   "light.bulb_1": "integration",
+   "light.bulb_2": "integration",
+   "light.bulb_3": null,
+   "switch.relay": "integration",
+   "switch.relay_2": null
+  },
+  "options": {},
+  "state": "ConfigEntryState.LOADED",
+  "title": "Circuit Light"
+ }
+}

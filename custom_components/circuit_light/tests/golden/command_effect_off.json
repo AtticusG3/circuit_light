@@ -1,0 +1,10 @@
+[
+ [
+  "switch",
+  "turn_on",
+  {
+   "entity_id": "switch.relay"
+  },
+  false
+ ]
+]
