@@ -19,6 +19,12 @@ Circuit Light is a Home Assistant custom integration: one virtual `light` entity
 
 ## Agent skills
 
+### Home Assistant integration rules
+
+Use the shared `ha-integration-dev` agent skill (Hermes skills, `software-development`).
+It replaced the `skills/ha_platinum_integration_dev/` copy that used to live here, which
+predated HA 2026.x and pushed a cloud-API shape onto an integration that has no API.
+
 ### Issue tracker
 
 Gitea Issues on this instance, via `tea` or the REST API. See `docs/agents/issue-tracker.md`.
