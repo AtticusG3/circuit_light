@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import sys
-
 import pytest
 
 from homeassistant.core import HomeAssistant
@@ -55,29 +53,3 @@ async def setup_integration(hass: HomeAssistant, config_entry: MockConfigEntry) 
     assert await hass.config_entries.async_setup(config_entry.entry_id)
     await hass.async_block_till_done()
     return config_entry
-
-
-@pytest.hookimpl(trylast=True)
-def pytest_runtest_setup() -> None:
-    """Ensure Windows can create the default asyncio event loop.
-
-    The Home Assistant pytest plugin disables socket creation by default.
-    On Windows, asyncio's proactor loop uses TCP sockets internally (socketpair fallback),
-    which fails when sockets are disabled. Re-enable sockets for the test run.
-    """
-    if sys.platform.startswith("win"):
-        import pytest_socket  # noqa: PLC0415
-
-        pytest_socket.enable_socket()
-
-
-def pytest_sessionstart() -> None:
-    """Ensure sockets are enabled early on Windows.
-
-    Some session-scoped fixtures create an event loop before per-test hooks run.
-    """
-    if sys.platform.startswith("win"):
-        import pytest_socket  # noqa: PLC0415
-
-        pytest_socket.enable_socket()
-
