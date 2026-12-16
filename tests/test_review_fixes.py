@@ -6,8 +6,15 @@ import asyncio
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.circuit_light.const import (
+    CONF_BULB_ENTITIES,
+    CONF_NAME,
+    CONF_POWER_ENTITY,
+    DOMAIN,
+)
 from custom_components.circuit_light.light import CircuitLight
 
 
@@ -60,3 +67,86 @@ async def test_unload_stops_listening_and_shuts_the_coordinator_down(
     hass.states.async_set("light.bulb_1", "off")
     await hass.async_block_till_done()
     assert coordinator.data is before, "coordinator still tracks state after unload"
+
+
+async def _two_children(hass: HomeAssistant, hidden_by: er.RegistryEntryHider | None):
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    reg = er.async_get(hass)
+    for ent_id in ("switch.relay", "light.bulb_1"):
+        domain, object_id = ent_id.split(".", 1)
+        reg.async_get_or_create(
+            domain,
+            "test",
+            unique_id=ent_id,
+            suggested_object_id=object_id,
+            hidden_by=hidden_by if ent_id == "light.bulb_1" else None,
+        )
+        hass.states.async_set(ent_id, "on")
+    return reg
+
+
+def _entry(options: dict | None = None, *, minor_version: int = 2) -> MockConfigEntry:
+    return MockConfigEntry(
+        domain=DOMAIN,
+        title="Circuit Light",
+        unique_id="switch.relay",
+        minor_version=minor_version,
+        data={
+            CONF_NAME: "Circuit Light",
+            CONF_POWER_ENTITY: "switch.relay",
+            CONF_BULB_ENTITIES: ["light.bulb_1"],
+        },
+        options=options or {},
+    )
+
+
+async def test_hiding_leaves_a_user_hide_as_the_users(hass: HomeAssistant) -> None:
+    """Finding 3: hiding must not turn the user's own hide into ours."""
+    reg = await _two_children(hass, er.RegistryEntryHider.USER)
+    entry = _entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert reg.async_get("light.bulb_1").hidden_by == er.RegistryEntryHider.USER
+    assert reg.async_get("switch.relay").hidden_by == er.RegistryEntryHider.INTEGRATION
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert reg.async_get("light.bulb_1").hidden_by == er.RegistryEntryHider.USER
+    assert reg.async_get("switch.relay").hidden_by is None
+
+
+async def test_unload_leaves_another_integrations_hide_alone(hass: HomeAssistant) -> None:
+    """Finding 3: an entity some other integration hid stays hidden."""
+    reg = await _two_children(hass, er.RegistryEntryHider.INTEGRATION)
+    entry = _entry()
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert reg.async_get("light.bulb_1").hidden_by == er.RegistryEntryHider.INTEGRATION
+    assert reg.async_get("switch.relay").hidden_by is None
+
+
+async def test_upgrade_adopts_children_hidden_by_older_versions(hass: HomeAssistant) -> None:
+    """Entries from before this change never recorded what they hid.
+
+    The one-time migration claims the children they hid, so unloading after an
+    upgrade still unhides them.
+    """
+    reg = await _two_children(hass, er.RegistryEntryHider.INTEGRATION)
+    reg.async_update_entity("switch.relay", hidden_by=er.RegistryEntryHider.INTEGRATION)
+    entry = _entry(minor_version=1)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.minor_version == 2
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert reg.async_get("light.bulb_1").hidden_by is None
+    assert reg.async_get("switch.relay").hidden_by is None

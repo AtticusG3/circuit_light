@@ -147,16 +147,15 @@ async def test_unload_entry_unhides_only_entities_hidden_by_integration(
         hidden_by=er.RegistryEntryHider.USER,
     )
 
-    # Setup hides power (integration) but should keep bulb as USER hidden.
+    # Setup hides power; the bulb stays hidden by the user.
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     reg_switch_relay = entity_reg.async_get("switch.relay")
     assert reg_switch_relay is not None
     assert reg_switch_relay.hidden_by == er.RegistryEntryHider.INTEGRATION
-    # Integration always asserts its own hidden state when enabled.
     reg_light_bulb_1 = entity_reg.async_get("light.bulb_1")
     assert reg_light_bulb_1 is not None
-    assert reg_light_bulb_1.hidden_by == er.RegistryEntryHider.INTEGRATION
+    assert reg_light_bulb_1.hidden_by == er.RegistryEntryHider.USER
 
     # Unload should unhide power (integration hidden) but not touch USER-hidden bulb.
     unload_ok = await hass.config_entries.async_unload(entry.entry_id)
@@ -167,7 +166,7 @@ async def test_unload_entry_unhides_only_entities_hidden_by_integration(
     assert reg_switch_relay.hidden_by is None
     reg_light_bulb_1 = entity_reg.async_get("light.bulb_1")
     assert reg_light_bulb_1 is not None
-    assert reg_light_bulb_1.hidden_by is None
+    assert reg_light_bulb_1.hidden_by == er.RegistryEntryHider.USER
     assert entry.state.value == "not_loaded"
 
 
