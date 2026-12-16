@@ -1,310 +1,170 @@
+"""Built-in bulb effects.
+
+Each effect is a frame function: given the live bulbs and the run state it returns
+the service calls for one frame and how long to wait before the next. One runner
+loops every effect, so the service calls, pacing and cancellation live in one place.
+"""
+
 from __future__ import annotations
 
 import asyncio
 import random
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from typing import Any
 
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.util.color import color_temperature_mired_to_kelvin
 
-EFFECT_LIST = [
-    "Christmas Lights",
-    "Colour Cycle",
-    "Rainbow Chase",
-    "Colour Wipe",
-    "Strobe",
-    "Candle Flicker",
-    "Police",
-    "Warm Fade",
-]
+Call = tuple[str, str, dict[str, Any]]
+
+
+@dataclass(frozen=True, slots=True)
+class Frame:
+    """Service calls for one frame, then the wait before the next frame."""
+
+    calls: list[Call]
+    wait: float
+    advance: bool = True
+
+
+@dataclass(slots=True)
+class RunState:
+    """State carried between frames of one effect run."""
+
+    step: int = 0
+    extra: dict[str, Any] = field(default_factory=dict)
+
+
+FrameFn = Callable[[list[str], RunState], Frame]
+
+# Wait used by effects that pause while no bulb is available.
+IDLE = Frame([], 0.5, advance=False)
+
+
+def _on(entity_id: str, **data: Any) -> Call:
+    return ("turn_on", entity_id, data)
+
+
+def _off(entity_id: str) -> Call:
+    return ("turn_off", entity_id, {})
+
+
+def _christmas_lights(bulbs: list[str], st: RunState) -> Frame:
+    colours = [(0, 100), (60, 100), (50, 80), (0, 0)]  # red, green, gold, white
+    offset = st.step % len(colours)
+    calls = []
+    for i, bulb in enumerate(bulbs):
+        hue, sat = colours[(i + offset) % len(colours)]
+        calls.append(_on(bulb, hs_color=[float(hue), float(sat)]))
+    return Frame(calls, 30)
+
+
+def _colour_cycle(bulbs: list[str], st: RunState) -> Frame:
+    hue = st.step % 360
+    return Frame([_on(b, hs_color=[float(hue), 100.0]) for b in bulbs], 0.1)
+
+
+def _rainbow_chase(bulbs: list[str], st: RunState) -> Frame:
+    if not bulbs:
+        return IDLE
+    n = len(bulbs)
+    offset = st.step % 360
+    calls = [
+        _on(b, hs_color=[float(int((i * 360 / n) + offset) % 360), 100.0])
+        for i, b in enumerate(bulbs)
+    ]
+    return Frame(calls, 0.08)
+
+
+def _colour_wipe(bulbs: list[str], st: RunState) -> Frame:
+    if not bulbs:
+        return IDLE
+    colours = [0, 120, 240]  # red, green, blue
+    position = st.extra.get("position", 0)
+    colour_index = st.extra.get("colour_index", 0)
+    calls = [_off(b) for b in bulbs]
+    if position < len(bulbs):
+        calls.append(_on(bulbs[position], hs_color=[float(colours[colour_index]), 100.0]))
+    position += 1
+    if position >= len(bulbs):
+        position = 0
+        colour_index = (colour_index + 1) % len(colours)
+    st.extra.update(position=position, colour_index=colour_index)
+    return Frame(calls, 0.3)
+
+
+def _strobe(bulbs: list[str], st: RunState) -> Frame:
+    if st.step % 2 == 0:
+        return Frame([_on(b, hs_color=[0, 0], brightness=255) for b in bulbs], 0.1)
+    return Frame([_off(b) for b in bulbs], 0.1)
+
+
+def _candle_flicker(bulbs: list[str], st: RunState) -> Frame:
+    if not bulbs:
+        return IDLE
+    calls = []
+    delay = 0.0
+    for bulb in bulbs:
+        # Warm white, 370-450 mireds, sent in kelvin.
+        kelvin = color_temperature_mired_to_kelvin(random.randint(370, 450))
+        brightness = random.randint(100, 255)
+        delay = random.uniform(0.05, 0.2)
+        calls.append(_on(bulb, color_temp_kelvin=kelvin, brightness=brightness))
+    return Frame(calls, delay)
+
+
+def _police(bulbs: list[str], st: RunState) -> Frame:
+    if not bulbs:
+        return IDLE
+    red, blue = [0, 100], [240, 100]
+    half = len(bulbs) // 2
+    first, second = (red, blue) if st.step % 2 == 0 else (blue, red)
+    calls = [_on(b, hs_color=first if i < half else second) for i, b in enumerate(bulbs)]
+    return Frame(calls, 0.15)
+
+
+def _warm_fade(bulbs: list[str], st: RunState) -> Frame:
+    if not bulbs:
+        return IDLE
+    # Cool white (153 mireds) to warm white (450 mireds), sent in kelvin.
+    low = color_temperature_mired_to_kelvin(450)
+    high = color_temperature_mired_to_kelvin(153)
+    kelvin = st.extra.get("kelvin", high)
+    rising = st.extra.get("rising", True)
+    calls = [_on(b, color_temp_kelvin=kelvin) for b in bulbs]
+    if rising:
+        kelvin += 50
+        if kelvin >= high:
+            rising = False
+    else:
+        kelvin -= 50
+        if kelvin <= low:
+            rising = True
+    st.extra.update(kelvin=kelvin, rising=rising)
+    return Frame(calls, 40)
+
+
+EFFECTS: dict[str, FrameFn] = {
+    "Christmas Lights": _christmas_lights,
+    "Colour Cycle": _colour_cycle,
+    "Rainbow Chase": _rainbow_chase,
+    "Colour Wipe": _colour_wipe,
+    "Strobe": _strobe,
+    "Candle Flicker": _candle_flicker,
+    "Police": _police,
+    "Warm Fade": _warm_fade,
+}
+EFFECT_LIST = list(EFFECTS)
 
 
 def _available_bulbs(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> list[str]:
-    out: list[str] = []
-    for entity_id in bulb_entity_ids:
-        state = hass.states.get(entity_id)
-        if state is None or state.state == STATE_UNAVAILABLE:
-            continue
-        out.append(entity_id)
-    return out
-
-
-async def effect_christmas_lights(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> None:
-    """Christmas Lights effect."""
-    colors = [
-        (0, 100),      # Red
-        (60, 100),     # Green
-        (50, 80),      # Gold
-        (0, 0),        # White
+    return [
+        entity_id
+        for entity_id in bulb_entity_ids
+        if (state := hass.states.get(entity_id)) is not None and state.state != STATE_UNAVAILABLE
     ]
-    offset = 0
-
-    while True:
-        bulbs = _available_bulbs(hass, bulb_entity_ids)
-        for i, entity_id in enumerate(bulbs):
-            color_index = (i + offset) % len(colors)
-            hue, sat = colors[color_index]
-
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "hs_color": [float(hue), float(sat)],
-                },
-                blocking=False,
-            )
-
-        offset = (offset + 1) % len(colors)
-        await asyncio.sleep(30)
-
-
-async def effect_colour_cycle(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> None:
-    """Colour Cycle effect."""
-    hue = 0
-
-    while True:
-        for entity_id in _available_bulbs(hass, bulb_entity_ids):
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "hs_color": [float(hue), 100.0],
-                },
-                blocking=False,
-            )
-
-        hue = (hue + 1) % 360
-        await asyncio.sleep(0.1)  # 100ms
-
-
-async def effect_rainbow_chase(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> None:
-    """Rainbow Chase effect."""
-    offset = 0
-
-    while True:
-        bulbs = _available_bulbs(hass, bulb_entity_ids)
-        bulb_count = len(bulbs)
-        if bulb_count == 0:
-            await asyncio.sleep(0.5)
-            continue
-
-        for i, entity_id in enumerate(bulbs):
-            # Distribute hues evenly across bulbs
-            hue = int((i * 360 / bulb_count) + offset) % 360
-
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "hs_color": [float(hue), 100.0],
-                },
-                blocking=False,
-            )
-
-        offset = (offset + 1) % 360
-        await asyncio.sleep(0.08)  # 80ms
-
-
-async def effect_colour_wipe(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> None:
-    """Colour Wipe effect."""
-    colors = [0, 120, 240]  # Red, Green, Blue
-    color_index = 0
-    position = 0
-
-    while True:
-        bulbs = _available_bulbs(hass, bulb_entity_ids)
-        bulb_count = len(bulbs)
-        if bulb_count == 0:
-            await asyncio.sleep(0.5)
-            continue
-
-        # Turn off all bulbs first
-        for entity_id in bulbs:
-            await hass.services.async_call(
-                "light",
-                "turn_off",
-                {"entity_id": entity_id},
-                blocking=False,
-            )
-
-        # Turn on current bulb with current color
-        if position < bulb_count:
-            entity_id = bulbs[position]
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "hs_color": [float(colors[color_index]), 100.0],
-                },
-                blocking=False,
-            )
-
-        position += 1
-        if position >= bulb_count:
-            position = 0
-            color_index = (color_index + 1) % len(colors)
-
-        await asyncio.sleep(0.3)  # 300ms per bulb
-
-
-async def effect_strobe(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> None:
-    """Strobe effect."""
-    while True:
-        # Turn on all bulbs white at full brightness
-        for entity_id in _available_bulbs(hass, bulb_entity_ids):
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "hs_color": [0, 0],
-                    "brightness": 255,
-                },
-                blocking=False,
-            )
-
-        await asyncio.sleep(0.1)  # 100ms on
-
-        # Turn off all bulbs
-        for entity_id in _available_bulbs(hass, bulb_entity_ids):
-            await hass.services.async_call(
-                "light",
-                "turn_off",
-                {"entity_id": entity_id},
-                blocking=False,
-            )
-
-        await asyncio.sleep(0.1)  # 100ms off
-
-
-async def effect_candle_flicker(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> None:
-    """Candle Flicker effect."""
-    while True:
-        bulbs = _available_bulbs(hass, bulb_entity_ids)
-        if not bulbs:
-            await asyncio.sleep(0.5)
-            continue
-
-        for entity_id in bulbs:
-            # Warm white range (370-450 mireds), expressed in kelvin for HA service schema.
-            mired = random.randint(370, 450)
-            color_temp_kelvin = color_temperature_mired_to_kelvin(mired)
-            # Random brightness variation
-            brightness = random.randint(100, 255)
-            # Random interval
-            delay = random.uniform(0.05, 0.2)  # 50-200ms
-
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "color_temp_kelvin": color_temp_kelvin,
-                    "brightness": brightness,
-                },
-                blocking=False,
-            )
-
-        await asyncio.sleep(delay)
-
-
-async def effect_police(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> None:
-    """Police effect."""
-    while True:
-        bulbs = _available_bulbs(hass, bulb_entity_ids)
-        bulb_count = len(bulbs)
-        if bulb_count == 0:
-            await asyncio.sleep(0.5)
-            continue
-        half = bulb_count // 2
-
-        # First half red, second half blue
-        for i, entity_id in enumerate(bulbs):
-            if i < half:
-                # Red
-                hs_color = [0, 100]
-            else:
-                # Blue
-                hs_color = [240, 100]
-
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "hs_color": hs_color,
-                },
-                blocking=False,
-            )
-
-        await asyncio.sleep(0.15)  # 150ms
-
-        # Swap colors
-        for i, entity_id in enumerate(bulbs):
-            if i < half:
-                # Blue
-                hs_color = [240, 100]
-            else:
-                # Red
-                hs_color = [0, 100]
-
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "hs_color": hs_color,
-                },
-                blocking=False,
-            )
-
-        await asyncio.sleep(0.15)  # 150ms
-
-
-async def effect_warm_fade(hass: HomeAssistant, bulb_entity_ids: tuple[str, ...]) -> None:
-    """Warm Fade effect."""
-    # Color temperature range: cool white (153 mireds) to warm white (450 mireds),
-    # expressed in kelvin for HA service schema.
-    min_mired = 153  # Cool white
-    max_mired = 450  # Warm white
-    min_kelvin = color_temperature_mired_to_kelvin(max_mired)
-    max_kelvin = color_temperature_mired_to_kelvin(min_mired)
-    current_kelvin = max_kelvin
-    increasing = True
-
-    while True:
-        bulbs = _available_bulbs(hass, bulb_entity_ids)
-        if not bulbs:
-            await asyncio.sleep(0.5)
-            continue
-
-        for entity_id in bulbs:
-            await hass.services.async_call(
-                "light",
-                "turn_on",
-                {
-                    "entity_id": entity_id,
-                    "color_temp_kelvin": current_kelvin,
-                },
-                blocking=False,
-            )
-
-        if increasing:
-            current_kelvin += 50
-            if current_kelvin >= max_kelvin:
-                increasing = False
-        else:
-            current_kelvin -= 50
-            if current_kelvin <= min_kelvin:
-                increasing = True
-
-        await asyncio.sleep(40)  # 4000ms per direction / 100 steps = 40ms per step
 
 
 async def async_run_effect(
@@ -313,19 +173,17 @@ async def async_run_effect(
     effect_name: str,
     bulb_entity_ids: tuple[str, ...],
 ) -> None:
-    effect_map: dict[str, Callable[[HomeAssistant, tuple[str, ...]], Coroutine[Any, Any, None]]] = {
-        "Christmas Lights": effect_christmas_lights,
-        "Colour Cycle": effect_colour_cycle,
-        "Rainbow Chase": effect_rainbow_chase,
-        "Colour Wipe": effect_colour_wipe,
-        "Strobe": effect_strobe,
-        "Candle Flicker": effect_candle_flicker,
-        "Police": effect_police,
-        "Warm Fade": effect_warm_fade,
-    }
-
-    effect = effect_map.get(effect_name)
-    if effect is None:
+    """Run an effect until the task is cancelled. Unknown names do nothing."""
+    frame_fn = EFFECTS.get(effect_name)
+    if frame_fn is None:
         return
-
-    await effect(hass, bulb_entity_ids)
+    st = RunState()
+    while True:
+        frame = frame_fn(_available_bulbs(hass, bulb_entity_ids), st)
+        for service, entity_id, data in frame.calls:
+            await hass.services.async_call(
+                "light", service, {"entity_id": entity_id, **data}, blocking=False
+            )
+        if frame.advance:
+            st.step += 1
+        await asyncio.sleep(frame.wait)
