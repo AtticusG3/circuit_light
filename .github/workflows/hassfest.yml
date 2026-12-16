@@ -4,9 +4,32 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: "ubuntu-latest"
+    # Run inside the hassfest image itself rather than home-assistant/actions/hassfest,
+    # which calls `docker run` and fails on runners without a docker CLI. The image
+    # has no node or git, so the commit is fetched as a tarball instead of using
+    # actions/checkout.
+    container:
+      image: ghcr.io/home-assistant/hassfest:latest
     steps:
-      - uses: "actions/checkout@v4"
-      - uses: "home-assistant/actions/hassfest@master"
+      - name: Fetch this commit
+        shell: sh
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/src && cd /tmp/src
+          wget -q --header "Authorization: token $TOKEN" -O src.tar.gz \
+            "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz"
+          tar -xzf src.tar.gz --strip-components=1 && rm src.tar.gz
+          ls custom_components
+
+      - name: hassfest
+        shell: sh
+        run: |
+          cd /tmp/src
+          /usr/src/homeassistant/script/hassfest/docker/entrypoint.sh
