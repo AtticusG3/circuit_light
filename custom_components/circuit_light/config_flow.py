@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 
+from . import release_children
 from .const import (
     CONF_BULB_ENTITIES,
     CONF_HIDE_CHILD_ENTITIES,
@@ -88,23 +89,28 @@ class OptionsFlowHandler(config_entries.OptionsFlow):
             if error := _validation_error(self.hass, power, bulbs):
                 errors["base"] = error
             else:
+                entry = self.config_entry
                 name = user_input[CONF_NAME].strip()
                 new_options = {
-                    **self.config_entry.options,
+                    **entry.options,
                     CONF_HIDE_CHILD_ENTITIES: bool(user_input.get(CONF_HIDE_CHILD_ENTITIES, True)),
                 }
+                # Unhide under the old settings first: once data and options change,
+                # nothing else knows which entities this entry hid.
+                release_children(self.hass, entry)
                 self.hass.config_entries.async_update_entry(
-                    self.config_entry,
+                    entry,
                     title=name,
                     data={
-                        **self.config_entry.data,
+                        **entry.data,
                         CONF_NAME: name,
                         CONF_POWER_ENTITY: power,
                         CONF_BULB_ENTITIES: bulbs,
                     },
-                    options=self.config_entry.options,
+                    options=new_options,
                 )
-                await self.hass.config_entries.async_reload(self.config_entry.entry_id)
+                # The reload re-hides the new children if hiding is on.
+                await self.hass.config_entries.async_reload(entry.entry_id)
                 return self.async_create_entry(title="", data=new_options)
 
         data = self.config_entry.data

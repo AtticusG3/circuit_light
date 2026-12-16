@@ -10,9 +10,9 @@
   },
   "hidden_by": {
    "light.bulb_1": "integration",
-   "light.bulb_2": "integration",
+   "light.bulb_2": null,
    "light.bulb_3": "integration",
-   "switch.relay": "integration",
+   "switch.relay": null,
    "switch.relay_2": "integration"
   },
   "options": {
@@ -32,9 +32,9 @@
   },
   "hidden_by": {
    "light.bulb_1": null,
-   "light.bulb_2": "integration",
+   "light.bulb_2": null,
    "light.bulb_3": null,
-   "switch.relay": "integration",
+   "switch.relay": null,
    "switch.relay_2": null
   },
   "options": {

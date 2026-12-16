@@ -9,10 +9,10 @@
    "power_entity": "switch.relay"
   },
   "hidden_by": {
-   "light.bulb_1": null,
-   "light.bulb_2": null,
+   "light.bulb_1": "integration",
+   "light.bulb_2": "integration",
    "light.bulb_3": null,
-   "switch.relay": null,
+   "switch.relay": "integration",
    "switch.relay_2": null
   },
   "options": {

@@ -45,10 +45,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: CircuitLightConfigEntry)
     return True
 
 
+def release_children(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Unhide the children this entry hid, using the entry's current settings.
+
+    Call before changing which entities the entry points at, so the old ones are
+    not left hidden with nothing to unhide them.
+    """
+    if _should_hide_children(entry):
+        _apply_child_hidden_state(hass, entry, hide=False)
+
+
 async def async_unload_entry(hass: HomeAssistant, entry: CircuitLightConfigEntry) -> bool:
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
     await entry.runtime_data.async_shutdown()
-    if _should_hide_children(entry):
-        _apply_child_hidden_state(hass, entry, hide=False)
+    release_children(hass, entry)
     return True
